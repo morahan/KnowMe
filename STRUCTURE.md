@@ -51,10 +51,13 @@ knowme/
 │   └── lib/             ← tiny pure helpers (dates, ids, stats math)
 │       └── watch/        the watch link contract, and the reference logic both watch apps follow
 │
-├── scripts/             ← release-version.sh: deploy's version/build prompt and bump; gen-watch-shared.mjs: watch brand and copy
+├── scripts/             ← release-version.sh: deploy's version/build prompt and bump; gen-watch-shared.mjs: watch brand and copy; add-watch-uitests.rb: adds the watch UI test target to the generated ios/ project
 ├── plugins/             ← Expo config plugins (android/ and ios/ are generated; edit here, never there)
 ├── modules/watch-link/  ← local Expo module: the native half of the watch link (Swift, Kotlin)
 ├── targets/watch/       ← Apple Watch app (SwiftUI). `Generated/` is written by a script; never edit it
+│   └── Core/             its logic and store: plain Swift, no SwiftUI, so it also builds on the Mac
+├── targets/watch-tests/ ← Swift tests for `Core/`, run by `just watch-test` (targets/Package.swift)
+├── targets/watch-uitests/ ← the live walk on a watch simulator, run by `just watch-walk`
 ├── wear/                ← Wear OS app (Kotlin, Compose), its own Gradle project
 ├── watch-shared/        ← what both watch apps share: copy.json and the test fixtures
 │

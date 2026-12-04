@@ -1,6 +1,10 @@
 # TODO.md
 
 ## Watch apps (WATCH_PLAN.md)
+- [ ] PR3, the standalone Apple Watch app, waits for review before it merges. Screenshots: `just prebuild && just watch-walk`, then `dist/watch-walk/` (2026-12-03).
+- [ ] Time the watch Log flow by hand on a real watch. The target is under 10 seconds. The test robot took 18 seconds for the long path (8 taps: Log, Next, where, one feeling, Next, No, one helper, Save) on a loaded Mac (2026-12-03).
+- [ ] Not proven without an Apple Watch: wrist taps at each turn of the breath, the breath continuing with the wrist down, and Get support rows starting a call or a text (2026-12-03).
+- [ ] The watch UI test target is added to the generated `ios/` project by `scripts/add-watch-uitests.rb`. It needs `xcodeproj`, the gem CocoaPods installs for the system Ruby. Wire `just watch-walk` into CI in PR7 if Xcode Cloud can run it (2026-12-03).
 - [ ] `ReflectCard › gives up with the calm error when the proxy never answers` fails in about half of full `yarn test` runs while this Mac is under heavy load (load average over 100 from other work), and passes alone 3 of 3 times. Nothing under `src/features/reflect` changed on this branch. Find why its fake-timer wait depends on real time (2026-12-03).
 - [ ] PR2 live walk of the phone app is not done. The Device panel driver answered "Remote daemon RPC protocol is incompatible" (daemon 0.21.36 running, 0.21.41 required), and restarting it would cut off other sessions. Walk Setup, Log, Today, I'm in it, Patterns, and Me on iOS and Android once it works, and confirm a moment still saves with the database change listener on (2026-12-03).
 - [ ] iOS cold start before and after the watch link, 5 runs each on a Release build. Do it in PR4 when `modules/watch-link` first runs at launch (2026-12-03).

@@ -40,7 +40,8 @@
           "backgroundColor": "#0F1115",
           "imageWidth": 220
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "extra": {
       "router": {

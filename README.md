@@ -34,6 +34,15 @@ yarn typecheck && yarn lint && yarn test
 node scripts/gen-watch-shared.mjs
 ```
 
+The Apple Watch app has two checks of its own:
+
+```sh
+just watch-test   # its logic, on the Mac, against watch-shared/fixtures
+just watch-walk   # the real app on a watch simulator, from a fresh install; screenshots in dist/watch-walk/
+```
+
+`just watch-walk` needs `just prebuild` first. Pass a simulator name to walk another size: `just watch-walk "Apple Watch Ultra 4 (49mm)"`.
+
 `yarn test` fails while the generated files are stale. After a deliberate change to `src/lib/watch/reference.ts`, rewrite the expected half of the fixtures with `UPDATE_WATCH_FIXTURES=1 yarn test src/lib/watch/reference`, and read the diff.
 
 ## Ship to the stores

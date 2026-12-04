@@ -12,3 +12,5 @@ proxy/.env
 coverage/
 tempScratchPad
 *.apk
+targets/.build/
+targets/watch/Assets.xcassets/

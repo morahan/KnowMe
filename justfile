@@ -48,6 +48,24 @@ prebuild:
     CI=1 npx expo prebuild --clean
     git checkout -- ios/ci_scripts
 
+# Swift tests for the Apple Watch app's logic, against the shared fixtures
+watch-test:
+    swift test --package-path targets
+
+# Live walk of the Apple Watch app on a simulator, from a fresh install. Needs `just prebuild` first.
+# Screenshots land in dist/watch-walk/<device name>.
+watch-walk device="Apple Watch Series 12 (42mm)":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    /usr/bin/ruby scripts/add-watch-uitests.rb
+    out="$PWD/dist/watch-walk/{{device}}"
+    rm -rf "$out" && mkdir -p "$out"
+    xcrun simctl bootstatus "{{device}}" -b >/dev/null
+    xcrun simctl uninstall "{{device}}" com.freiolabs.knowme.watchkitapp || true
+    TEST_RUNNER_SHOTS_DIR="$out" xcodebuild test -project ios/KnowMe.xcodeproj -scheme KnowMeWatchUITests \
+        -destination "platform=watchOS Simulator,name={{device}}" -derivedDataPath dist/watch-walk/build \
+        | grep -E "WATCH-WALK|error:|Test Case|TEST|BUILD"
+
 # Confirm version and build, clean build, then ship to both stores
 deploy: (release-confirm "both Android and iOS") cb check android-keystore _ship-ios release-bump _ship-android
 

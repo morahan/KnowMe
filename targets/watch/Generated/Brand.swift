@@ -12,6 +12,10 @@ enum Brand {
   static let calm = Color(red: 0.4980, green: 0.7020, blue: 0.6510) // #7FB3A6
   static let radius: CGFloat = 16
   static let touchMin: CGFloat = 48
+  static let spaceXs: CGFloat = 4
+  static let spaceSm: CGFloat = 8
+  static let spaceMd: CGFloat = 16
+  static let spaceLg: CGFloat = 24
   static let fastSeconds: Double = 0.2
   static let baseSeconds: Double = 0.3
   static let slowSeconds: Double = 0.6

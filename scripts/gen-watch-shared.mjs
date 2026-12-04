@@ -35,6 +35,10 @@ const MOTION_KEYS = ['fast', 'base', 'slow', 'breathIn', 'breathOut'];
 const motions = MOTION_KEYS.map((key) => [key, Number(need(motion, key, 'motion'))]);
 const radius = Number(block(/export const radius = \{ md: (\d+)/, 'radius.md'));
 const touchMin = Number(block(/export const touch = \{ min: (\d+)/, 'touch.min'));
+const space = pairs(block(/export const space = \{([^}]*)\}/, 'space'), /(\w+): (\d+)/g);
+const SPACE_KEYS = ['xs', 'sm', 'md', 'lg'];
+const spaces = SPACE_KEYS.map((key) => [key, Number(need(space, key, 'space'))]);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const layers = [...block(/export const breath = \{([\s\S]*?)\} as const;/, 'breath')
   .matchAll(/name: '(\w+)', scale: \[([\d.]+), ([\d.]+)\], opacity: \[([\d.]+), ([\d.]+)\]/g)]
   .map((m) => ({ name: m[1], scaleOut: m[2], scaleIn: m[3], opacityOut: m[4], opacityIn: m[5] }));
@@ -58,6 +62,7 @@ enum Brand {
 ${colors.map(([k, hex]) => `  static let ${k} = ${swColor(hex)} // ${hex}`).join('\n')}
   static let radius: CGFloat = ${radius}
   static let touchMin: CGFloat = ${touchMin}
+${spaces.map(([k, n]) => `  static let space${cap(k)}: CGFloat = ${n}`).join('\n')}
 ${motions.map(([k, ms]) => `  static let ${k}Seconds: Double = ${ms / 1000}`).join('\n')}
   /// Translucent accent discs, outermost first. Each breathes between its exhaled and inhaled values.
   static let breathLayers: [(scaleOut: Double, scaleIn: Double, opacityOut: Double, opacityIn: Double)] = [
@@ -92,6 +97,7 @@ object Brand {
 ${colors.map(([k, hex]) => `    val ${k} = Color(0xFF${hex.slice(1).toUpperCase()})`).join('\n')}
     const val radiusDp = ${radius}
     const val touchMinDp = ${touchMin}
+${spaces.map(([k, n]) => `    const val space${cap(k)}Dp = ${n}`).join('\n')}
 ${motions.map(([k, ms]) => `    const val ${k}Ms = ${ms}`).join('\n')}
 
     /** Translucent accent discs, outermost first. Each breathes between its exhaled and inhaled values. */

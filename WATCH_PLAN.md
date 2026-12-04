@@ -140,12 +140,14 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ### PR3. Apple Watch app, standalone
 
-- [ ] Depends on: PR1. Review-gated.
-- [ ] Files: `targets/watch/`, `app.json`, the plugin PR0 chose, `justfile`.
-- [ ] Change: the five screens over a local store (one Codable file, written to a temporary path and renamed). The breath session tries `WKExtendedRuntimeSession` so the wrist taps continue with the wrist down. The timer reads an end time, so it is correct after the app is reopened.
-- [ ] Unit: XCTest for days-since, top helpers, and the store, run against the PR1 fixtures.
-- [ ] Live: Apple Watch Series 12 (42mm) and Ultra 4 simulators, with no iOS app installed. Fresh install, Setup, log a moment, relaunch. Pass: the moment is still there, Today shows "0 days" after a Yes, the Log flow takes under 10 seconds on a recording, and every tap target is at least 48 pt at the largest text size. Screenshots of all five screens go in the PR.
-- [ ] Perf: `.ipa` size. Fails if it grows more than 5 MB over the PR0 baseline.
+- [x] Depends on: PR1. Review-gated. Built 2026-12-03, waiting for your review.
+- [x] Files: `targets/watch/`, `targets/watch-tests/`, `targets/watch-uitests/`, `targets/Package.swift`, `scripts/add-watch-uitests.rb`, `app.json`, `package.json`, `justfile`.
+- [x] Change: the five screens over a local store (one Codable file, written to a temporary path and renamed). The breath session asks for a `WKExtendedRuntimeSession` (`mindfulness`) so the wrist taps can continue with the wrist down. The timer reads an end time kept in `UserDefaults`, so a relaunch within the 20 minutes returns to the breath with the right time left.
+- [x] Unit: `just watch-test` runs the Swift logic on the Mac. 8 tests pass: all ten PR1 fixtures (days since, top helpers, link rules), batching, the timestamp format, the time zone, and the store (first run, round trip, an unreadable file set aside).
+- [x] Live: `just watch-walk` drives the real app with XCUITest from a fresh install, with no iOS app installed. Passed on Apple Watch Series 12 (42mm) and Ultra 4 (49mm) simulators, 2026-12-03. Checked: Setup, Today, Get support with all five rows, Log by both paths, two moments still there after a relaunch, "0 days" on Today, I'm in it through the words page, the breath, and the closing question, the crown turning the intensity number, and every tap target at least 48 pt at standard and at the largest text size. Yes and No are the same size. Screenshots are in `dist/watch-walk/`.
+- [ ] Live, not proven: the Log flow under 10 seconds for a person. The test robot took 18 seconds for the 8-tap path on a loaded Mac, which is its pace, not a thumb's. Time it by hand on a real watch (see `TODO.md`).
+- [ ] Live, not proven: "0 days after a Yes" on a habit older than today. A fresh install is on day 0 either way. The fixtures cover it.
+- [x] Perf: `.ipa` size. 17.59 MB signed, against the 17.12 MB baseline: 0.47 MB more. The watch app is 1.5 MB inside the archive. A copy re-versioned to 0.1.0 passed `altool --validate-app` with the watch app and its `mindfulness` background mode, 2026-12-03.
 
 ### PR4. Apple link
 
@@ -193,6 +195,8 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 - **Apple sync on real hardware.** You have no Apple Watch. Spike B passed, so PR4 is proven on paired simulators only.
 - **Wrist taps on Apple Watch.** Simulators do not play haptics.
+- **The breath with the wrist down.** Whether the `mindfulness` runtime session keeps the taps going with the screen off needs a real Apple Watch.
+- **Calls from Apple Watch.** `tel:` and `sms:` links do nothing in the simulator. watchOS does not report whether a call can start, so every Get support row always shows its digits.
 - **Apple's relay path.** Whether Apple's watch link passes through Apple servers is unverified, so the privacy copy assumes it can.
 - **Review outcome.** Both stores review the watch apps against rules the phone apps never met.
 

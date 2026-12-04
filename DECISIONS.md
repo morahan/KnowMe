@@ -153,3 +153,20 @@ One line each: `date | decision | why`
 2026-12-03 | Tag helpers moved to `src/lib/tags.ts`; the preset question moved into `PRESET_HABITS` with `habitQuestion` in `src/lib/habits.ts` | Log and the watch link both need them, and STRUCTURE.md rule 3 says shared logic goes to `lib/`
 2026-12-03 | Me privacy line now reads "stays on this phone, or on a watch you link to it" | the old line would be untrue for a person who links a watch
 2026-12-03 | The phone drops a watch moment whose habit it no longer tracks, and still acknowledges it | the phone is the source of truth once linked; an unacknowledged change would be resent forever
+2026-12-03 | The Apple Watch logic lives in `targets/watch/Core` as plain Swift, tested on the Mac through `targets/Package.swift` | `apple-targets` has no test target, and `swift test` runs the shared fixtures in under a second
+2026-12-03 | The watch live walk is an XCUITest target that `scripts/add-watch-uitests.rb` adds to the generated project (`just watch-walk`) | no tap tool reaches a watch simulator here, and a scripted walk repeats on every size
+2026-12-03 | Watch text uses the system text styles (headline, body, footnote, large title), not the phone's point sizes | they follow the wrist's own text size setting; colors, spacing, radius, and motion still come from the theme
+2026-12-03 | The generator now also writes the theme's `space` values for both watches | spacing was the last value the watch screens would have hard-coded
+2026-12-03 | Watch chips that are off have a `surface` fill under the outline | the `border` outline alone is close to invisible on true black
+2026-12-03 | Watch Today leaves out the habit name when there is one habit | a wrist is easy to read from the next seat, and one habit needs no name
+2026-12-03 | Watch Get support is a text row at the end of Today and of Setup, not a toolbar icon | words beat an icon, and it matches the phone, where it is a section of Me
+2026-12-03 | Apple Watch support rows always show the digits, and there is no "can't place calls" notice there | watchOS does not report whether `openSystemURL` could start a call
+2026-12-03 | Watch intensity starts at 5 | a crown needs a place to turn from, and the phone's empty start would cost a tap; revisit if the data piles up at 5
+2026-12-03 | Watch Log is one screen that swaps its question; Back leaves without saving | a 10-second flow needs no step-back, and nothing half-entered is kept
+2026-12-03 | Watch I'm in it shows reasons and what helped first, with Next to the breath | the plan's order, and a swipe alone was easy to miss; with neither, it opens on the breath
+2026-12-03 | The watch asks for a `mindfulness` extended runtime session during the breath | it is the session type Apple gives breathing apps; if refused, the breath still runs while the screen is on
+2026-12-03 | An I'm in it session is kept by its end time in `UserDefaults` | a relaunch inside the 20 minutes returns to the breath with the right time left
+2026-12-03 | A watch store file that cannot be read is renamed aside and a new one starts | never write over data we failed to read
+2026-12-03 | Watch Today numbers and the reasons page are marked privacy-sensitive | watchOS can then blank them on the dimmed always-on screen
+2026-12-03 | `targets/watch/Assets.xcassets/` is ignored by git | the plugin writes it from `assets/icon.png` on every prebuild
+2026-12-03 | PR3 size: signed `.ipa` 17.59 MB, 0.47 MB over the 17.12 MB baseline | inside the plan's 5 MB limit; the watch app is 1.5 MB
