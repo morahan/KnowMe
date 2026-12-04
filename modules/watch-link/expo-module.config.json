@@ -1,7 +1,19 @@
 {
-  "platforms": ["apple"],
+  "platforms": [
+    "apple",
+    "android"
+  ],
   "apple": {
-    "modules": ["WatchLinkModule"],
-    "appDelegateSubscribers": ["WatchLinkAppDelegateSubscriber"]
+    "modules": [
+      "WatchLinkModule"
+    ],
+    "appDelegateSubscribers": [
+      "WatchLinkAppDelegateSubscriber"
+    ]
+  },
+  "android": {
+    "modules": [
+      "com.freiolabs.knowme.watchlink.WatchLinkModule"
+    ]
   }
 }

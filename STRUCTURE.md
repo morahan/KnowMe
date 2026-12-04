@@ -53,7 +53,7 @@ knowme/
 │
 ├── scripts/             ← release-version.sh: deploy's version/build prompt and bump; gen-watch-shared.mjs: watch brand and copy; add-watch-uitests.rb: adds the watch and phone UI test targets to the generated ios/ project; watch-link-walk.sh: the live walk of the Apple link
 ├── plugins/             ← Expo config plugins (android/ and ios/ are generated; edit here, never there)
-├── modules/watch-link/  ← local Expo module: the native half of the watch link (Swift, Kotlin)
+├── modules/watch-link/  ← local Expo module: the native half of the watch link. `ios/` speaks WatchConnectivity, `android/` the Wear OS Data Layer
 ├── targets/watch/       ← Apple Watch app (SwiftUI). `Generated/` is written by a script; never edit it
 │   ├── Core/             its logic and store: plain Swift, no SwiftUI, so it also builds on the Mac
 │   └── Link/             the Link question and the watch's end of the link
@@ -64,6 +64,7 @@ knowme/
 │   └── app/src/main/java/com/freiolabs/knowme/wear/
 │       ├── core/         its logic and store: plain Kotlin, no Android, the mirror of targets/watch/Core
 │       ├── ui/           one file per screen, and Components.kt for the shared pieces
+│       ├── link/         the watch's end of the link, behind an interface so it can be walked without a phone
 │       └── generated/    written by a script; never edit it
 ├── watch-shared/        ← what both watch apps share: copy.json and the test fixtures
 │

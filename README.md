@@ -58,7 +58,7 @@ just wear-test    # its logic against watch-shared/fixtures, and a walk of the r
 just wear-build   # an unsigned release bundle in wear/app/build/outputs/bundle/release/
 ```
 
-The walk runs under Robolectric, not on a watch. It proves the screens, the flows, and the tap targets. Haptics, the crown, and swipe-to-dismiss need a real watch.
+The walk runs under Robolectric, not on a watch. It proves the screens, the flows, and the tap targets. Haptics, the crown, and swipe-to-dismiss need a real watch. The same command walks the watch's half of the link against a stand-in phone (`dist/wear-link-walk/`). The link itself needs a real watch and phone, with both apps signed by the same key.
 
 `yarn test` fails while the generated files are stale. After a deliberate change to `src/lib/watch/reference.ts`, rewrite the expected half of the fixtures with `UPDATE_WATCH_FIXTURES=1 yarn test src/lib/watch/reference`, and read the diff.
 

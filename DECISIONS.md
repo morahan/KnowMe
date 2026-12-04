@@ -191,3 +191,11 @@ One line each: `date | decision | why`
 2026-12-03 | The Wear app turns `allowBackup` off | PRODUCT.md: on your own devices; a cloud backup would be a copy elsewhere
 2026-12-03 | The Wear icon is the phone's adaptive icon on the phone's background color | one app, one face
 2026-12-03 | The brand's outline width is generated for both watch apps (`Brand.stroke`) | no hard-coded values, and the two watches cannot drift
+2026-12-03 | The Wear OS link keeps one data item per side: `/knowme/watch-doc` and `/knowme/phone-doc`, each a JSON string under `doc` | the Data Layer holds the latest one for whichever app opens next, the same shape as the Apple link
+2026-12-03 | The watch finds the phone app by the capability `knowme_phone`, declared in `modules/watch-link/android` resources | library resources merge into the app, so no config plugin is needed
+2026-12-03 | The Wear watch stamps each launch into its data item | an item equal to the last one is not announced, the same trap the Apple link fell into after a phone reinstall
+2026-12-03 | On Wear OS the Link question is a screen, not a sheet; swiping it away changes nothing and it is not asked again | swipe-to-dismiss is the platform's way out, and one ask is calm
+2026-12-03 | The Wear app model talks to the phone through a small interface, and the walk uses a stand-in | the watch's rules and screens can be proven without a paired phone; only the transport is left for hardware
+2026-12-03 | The Wear Data Layer client is created inside a guarded start | a watch or test with no Play services has no link, and the app is whole without it
+2026-12-03 | The phone's Android link module uses the classic Expo module API, listed in `expo-module.config.json` | the same shape as the Swift half, and well documented
+2026-12-03 | On both watches the Link question waits until Today is on screen | it must never come up over I'm in it or a half-made log; the urge screen is not a place for a question about syncing

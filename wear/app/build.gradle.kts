@@ -44,9 +44,13 @@ dependencies {
     implementation("androidx.wear.compose:compose-material3:1.7.2")
     implementation("androidx.wear.compose:compose-navigation:1.7.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    // The Data Layer: the link to the phone app, over the pairing the watch already has.
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.81.0")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.81.0")
+    // An empty activity for the walks that build the app around a stand-in phone.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

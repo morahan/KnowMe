@@ -7,6 +7,7 @@ import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.navigation.SwipeDismissableNavHost
 import androidx.wear.compose.navigation.composable
+import androidx.wear.compose.navigation.currentBackStackEntryAsState
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import com.freiolabs.knowme.wear.AppModel
 import com.freiolabs.knowme.wear.generated.Brand
@@ -16,6 +17,7 @@ private object Routes {
     const val LOG = "log"
     const val IN_IT = "inIt"
     const val SUPPORT = "support"
+    const val LINK = "link"
 }
 
 // The brand, for the parts the system draws: the clock and the scroll bar.
@@ -52,6 +54,7 @@ fun App(model: AppModel) {
                             onInIt = { open(Routes.IN_IT) },
                             onLog = { open(Routes.LOG) },
                             onSupport = { open(Routes.SUPPORT) },
+                            onLink = { model.askToLink() },
                         )
                     }
                 }
@@ -65,6 +68,15 @@ fun App(model: AppModel) {
                     )
                 }
                 composable(Routes.SUPPORT) { SupportScreen() }
+                composable(Routes.LINK) {
+                    LinkScreen(model, left = { nav.currentDestination?.route != Routes.LINK })
+                }
+            }
+            // The question opens when the model asks, and closes when it has its answer.
+            // It waits for Today: it never comes up over a breath or a half-made log.
+            val showing = nav.currentBackStackEntryAsState().value?.destination?.route
+            LaunchedEffect(model.askingToLink, showing) {
+                if (!model.askingToLink) close(Routes.LINK) else if (showing == Routes.HOME) open(Routes.LINK)
             }
             // A session cut short by the system picks up where its clock says it is.
             LaunchedEffect(Unit) { if (model.session != null) nav.navigate(Routes.IN_IT) { launchSingleTop = true } }

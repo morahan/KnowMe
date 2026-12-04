@@ -1,0 +1,14 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml:1:1-13
+INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml:1:1-13
+	package
+		INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml
+uses-sdk
+INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml
+INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/AndroidManifest.xml

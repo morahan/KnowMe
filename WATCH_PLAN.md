@@ -173,12 +173,15 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ### PR6. Wear OS link
 
-- [ ] Depends on: PR2, PR5. Review-gated.
-- [ ] Files: `modules/watch-link/android/`, `wear/link/`, a config plugin for the phone manifest capability.
-- [ ] Change: one `DataItem` per side, `CapabilityClient` to detect the phone app, and the same Link screen.
-- [ ] Unit: Kotlin tests decode every PR1 fixture and produce byte-equal JSON to the TypeScript side.
-- [ ] Live, on your watch and its phone: the five PR4 scenarios, plus (6) log on the watch with Bluetooth off, turn Bluetooth on, and the phone shows the moment once.
-- [ ] Perf: same probe and limit as PR4.
+- [x] Depends on: PR2, PR5. Review-gated. Built 2026-12-03 and not yet run between a real watch and phone.
+- [x] Files: `modules/watch-link/android/`, `modules/watch-link/expo-module.config.json`, `wear/app/.../link/`, `wear/app/.../ui/LinkScreen.kt`, `wear/app/.../AppModel.kt`, `wear/app/src/test/`, `src/features/watch-link/native.test.ts`.
+- [x] Change: one data item per side (`/knowme/watch-doc` and `/knowme/phone-doc`), `CapabilityClient` to detect the phone app, and the same Link question, asked once, with a row on Today to change the answer. The phone declares the capability in the module's own resources, so no config plugin was needed. The Wear bundle is 3.5 MB with the link, and still asks for `VIBRATE` only.
+- [x] Unit: the Kotlin fixtures from PR5 cover the link rules. Jest checks that the Kotlin module has the name, functions, and event the phone code calls, that each side reads the path the other writes, that the phone declares the capability the watch looks for, and that both apps are one package.
+- [x] Walk on the JVM, with a stand-in for the phone (`just wear-test`, screenshots in `dist/wear-link-walk/`). Passed 2026-12-03. A watch used alone sends nothing. When the phone app appears the watch asks once, with Link and Not now the same size. After Not now nothing has been sent and Today offers the link. After Link the watch sends its habit and its moment. After the phone answers, Today shows the phone's count under one habit, and a new moment goes out alone. A document from a new phone install is not taken: the watch sends one last "not linked", asks again, and after a second yes sends what was never confirmed. A question closed without an answer is not asked again on the next launch.
+- [x] Build: the Android phone app assembles (debug) with the module in it, and the built app carries the `knowme_phone` capability. Its effect on the release `.aab` size is measured in PR7.
+- [x] On both watches the Link question now waits for Today. It never comes up over a breath or a half-made log. Walked on Wear OS; on Apple Watch the link walk passed again with the change, but the waiting itself is not walked there.
+- [ ] Live, not run: your watch and its phone. The five PR4 scenarios, plus (6) log on the watch with Bluetooth off, turn Bluetooth on, and the phone shows the moment once. Nothing has crossed a real Data Layer yet. Both apps must be signed with the same key for it to work at all (see `TODO.md`).
+- [ ] Perf, not run: same probe and limit as PR4.
 
 ### PR7. Release prep
 
@@ -202,6 +205,8 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 - **The breath with the wrist down.** Whether the `mindfulness` runtime session keeps the taps going with the screen off needs a real Apple Watch.
 - **Calls from Apple Watch.** `tel:` and `sms:` links do nothing in the simulator. watchOS does not report whether a call can start, so every Get support row always shows its digits.
 - **Apple's relay path.** Whether Apple's watch link passes through Apple servers is unverified, so the privacy copy assumes it can.
+- **The Wear OS link, end to end.** The watch half is walked against a stand-in phone, and the phone half compiles. No document has crossed between a real watch and phone. Do not ship the Wear link until it has.
+- **The Wear OS app on a watch.** It has only run on the JVM.
 - **Review outcome.** Both stores review the watch apps against rules the phone apps never met.
 
 ## Release 2 outline: optional cloud account

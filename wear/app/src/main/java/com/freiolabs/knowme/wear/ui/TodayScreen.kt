@@ -14,7 +14,7 @@ import com.freiolabs.knowme.wear.generated.Brand
 import com.freiolabs.knowme.wear.generated.Copy
 
 @Composable
-fun TodayScreen(model: AppModel, onInIt: () -> Unit, onLog: () -> Unit, onSupport: () -> Unit) {
+fun TodayScreen(model: AppModel, onInIt: () -> Unit, onLog: () -> Unit, onSupport: () -> Unit, onLink: () -> Unit) {
     val screen = model.screen
     Page {
         for (habit in screen.habits) {
@@ -42,6 +42,9 @@ fun TodayScreen(model: AppModel, onInIt: () -> Unit, onLog: () -> Unit, onSuppor
             else "${screen.today.size} ${if (screen.today.size == 1) Copy.momentToday else Copy.momentsToday}",
         )
         Quiet(Copy.moreOnPhone)
+        if (model.phoneHasApp || model.linked) {
+            QuietButton(if (model.linked) Copy.linked else Copy.linkOffer, onClick = onLink)
+        }
         QuietButton(Copy.supportTitle, onClick = onSupport)
     }
 }

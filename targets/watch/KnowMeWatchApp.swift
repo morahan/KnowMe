@@ -38,7 +38,11 @@ struct RootView: View {
       }
     }
     .tint(Brand.accent)
-    .sheet(isPresented: $model.askingToLink, onDismiss: model.closedLinkQuestion) {
+    // The question waits for Today: it never comes up over a breath or a half-made log.
+    .sheet(
+      isPresented: Binding(get: { model.askingToLink && path.isEmpty }, set: { model.askingToLink = $0 }),
+      onDismiss: model.closedLinkQuestion
+    ) {
       LinkView().environmentObject(model)
     }
     // A session cut short by the system picks up where its clock says it is.

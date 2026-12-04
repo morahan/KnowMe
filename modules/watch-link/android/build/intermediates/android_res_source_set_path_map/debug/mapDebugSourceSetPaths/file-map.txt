@@ -1,0 +1,9 @@
+com.freiolabs.knowme.watchlink.watch-link-pngs-0 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/build/generated/res/pngs/debug
+com.freiolabs.knowme.watchlink.watch-link-updated_navigation_xml-1 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/build/generated/updated_navigation_xml/debug
+com.freiolabs.knowme.watchlink.watch-link-mergeDebugResources-2 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+com.freiolabs.knowme.watchlink.watch-link-mergeDebugResources-3 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+com.freiolabs.knowme.watchlink.watch-link-debug-4 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/build/intermediates/merged_res/debug/mergeDebugResources
+com.freiolabs.knowme.watchlink.watch-link-debug-5 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/build/intermediates/packaged_res/debug/packageDebugResources
+com.freiolabs.knowme.watchlink.watch-link-debug-6 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/debug/res
+com.freiolabs.knowme.watchlink.watch-link-main-7 /Users/msfm6/.t3/worktrees/knowme/t3-a085166e-19400de3d269d719/modules/watch-link/android/src/main/res
+gradleHome-0 /Users/msfm6/.gradle
