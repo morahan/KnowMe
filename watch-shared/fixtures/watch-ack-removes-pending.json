@@ -1,0 +1,543 @@
+{
+  "name": "watch-ack-removes-pending",
+  "about": "The phone confirms a change and sends it back in its snapshot. It shows once.",
+  "initial": {
+    "watchId": "watch-aaaa",
+    "linked": true,
+    "nextSeq": 6,
+    "localHabits": [
+      {
+        "id": "w-alc",
+        "habitKind": "alcohol",
+        "created_at": "2026-11-20T09:00:00.000Z"
+      },
+      {
+        "id": "w-nic",
+        "habitKind": "nicotine",
+        "created_at": "2026-11-20T09:00:00.000Z"
+      }
+    ],
+    "outbox": [
+      {
+        "seq": 5,
+        "kind": "moment",
+        "id": "w-m3",
+        "habit_id": "p-alc",
+        "created_at": "2026-12-03T21:30:00.000Z",
+        "intensity": 8,
+        "context": "home",
+        "feelings": [],
+        "outcome": "rode_it_out",
+        "helpers": [
+          "walk"
+        ]
+      }
+    ],
+    "phone": {
+      "v": 1,
+      "phoneId": "phone-1111",
+      "ack": {
+        "watchId": "watch-aaaa",
+        "seq": 4
+      },
+      "habits": [
+        {
+          "id": "p-alc",
+          "kind": "alcohol",
+          "label": "Alcohol",
+          "question": "Did you have a drink?",
+          "created_at": "2026-10-01T10:00:00.000Z",
+          "last_used_at": "2026-12-01T21:10:00.000Z"
+        },
+        {
+          "id": "p-sugar",
+          "kind": "custom",
+          "label": "Sugar",
+          "question": "Did you eat sweets?",
+          "created_at": "2026-10-05T10:00:00.000Z",
+          "last_used_at": "2026-06-01T12:00:00.000Z"
+        },
+        {
+          "id": "w-nic",
+          "kind": "nicotine",
+          "label": "Nicotine",
+          "question": "Did you use nicotine?",
+          "created_at": "2026-11-20T09:00:00.000Z",
+          "last_used_at": null
+        }
+      ],
+      "reasons": [
+        {
+          "id": "r2",
+          "habit_id": null,
+          "text": "Sleep through the night",
+          "sort_order": 1
+        },
+        {
+          "id": "r1",
+          "habit_id": null,
+          "text": "Be present with my kids",
+          "sort_order": 0
+        },
+        {
+          "id": "r3",
+          "habit_id": "p-alc",
+          "text": "Clear mornings",
+          "sort_order": 0
+        }
+      ],
+      "moments": [
+        {
+          "id": "w-m2",
+          "habit_id": "w-nic",
+          "created_at": "2026-12-03T08:30:00.000Z",
+          "intensity": 4,
+          "outcome": "rode_it_out",
+          "helpers": [
+            "walk",
+            "tea"
+          ]
+        },
+        {
+          "id": "p-m9",
+          "habit_id": "p-alc",
+          "created_at": "2026-12-02T20:00:00.000Z",
+          "intensity": 6,
+          "outcome": "rode_it_out",
+          "helpers": [
+            "music",
+            "walk"
+          ]
+        },
+        {
+          "id": "w-m1",
+          "habit_id": "p-alc",
+          "created_at": "2026-12-01T21:10:00.000Z",
+          "intensity": 7,
+          "outcome": "used",
+          "helpers": []
+        },
+        {
+          "id": "p-m8",
+          "habit_id": "p-alc",
+          "created_at": "2026-11-30T19:00:00.000Z",
+          "intensity": 5,
+          "outcome": "rode_it_out",
+          "helpers": [
+            "walk"
+          ]
+        },
+        {
+          "id": "p-m7",
+          "habit_id": "p-alc",
+          "created_at": "2026-11-29T19:00:00.000Z",
+          "intensity": 5,
+          "outcome": "rode_it_out",
+          "helpers": [
+            "tea",
+            "music"
+          ]
+        },
+        {
+          "id": "p-m6",
+          "habit_id": "p-sugar",
+          "created_at": "2026-11-28T15:00:00.000Z",
+          "intensity": 3,
+          "outcome": "rode_it_out",
+          "helpers": [
+            "tea"
+          ]
+        }
+      ],
+      "feelingTags": [
+        "bored",
+        "lonely",
+        "wired"
+      ],
+      "helperTags": [
+        "walk",
+        "tea",
+        "music",
+        "call mum"
+      ]
+    }
+  },
+  "events": [
+    {
+      "type": "phoneDoc",
+      "doc": {
+        "v": 1,
+        "phoneId": "phone-1111",
+        "ack": {
+          "watchId": "watch-aaaa",
+          "seq": 5
+        },
+        "habits": [
+          {
+            "id": "p-alc",
+            "kind": "alcohol",
+            "label": "Alcohol",
+            "question": "Did you have a drink?",
+            "created_at": "2026-10-01T10:00:00.000Z",
+            "last_used_at": "2026-12-01T21:10:00.000Z"
+          },
+          {
+            "id": "p-sugar",
+            "kind": "custom",
+            "label": "Sugar",
+            "question": "Did you eat sweets?",
+            "created_at": "2026-10-05T10:00:00.000Z",
+            "last_used_at": "2026-06-01T12:00:00.000Z"
+          },
+          {
+            "id": "w-nic",
+            "kind": "nicotine",
+            "label": "Nicotine",
+            "question": "Did you use nicotine?",
+            "created_at": "2026-11-20T09:00:00.000Z",
+            "last_used_at": null
+          }
+        ],
+        "reasons": [
+          {
+            "id": "r2",
+            "habit_id": null,
+            "text": "Sleep through the night",
+            "sort_order": 1
+          },
+          {
+            "id": "r1",
+            "habit_id": null,
+            "text": "Be present with my kids",
+            "sort_order": 0
+          },
+          {
+            "id": "r3",
+            "habit_id": "p-alc",
+            "text": "Clear mornings",
+            "sort_order": 0
+          }
+        ],
+        "moments": [
+          {
+            "id": "w-m3",
+            "habit_id": "p-alc",
+            "created_at": "2026-12-03T21:30:00.000Z",
+            "intensity": 8,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "walk"
+            ]
+          },
+          {
+            "id": "w-m2",
+            "habit_id": "w-nic",
+            "created_at": "2026-12-03T08:30:00.000Z",
+            "intensity": 4,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "walk",
+              "tea"
+            ]
+          },
+          {
+            "id": "p-m9",
+            "habit_id": "p-alc",
+            "created_at": "2026-12-02T20:00:00.000Z",
+            "intensity": 6,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "music",
+              "walk"
+            ]
+          },
+          {
+            "id": "w-m1",
+            "habit_id": "p-alc",
+            "created_at": "2026-12-01T21:10:00.000Z",
+            "intensity": 7,
+            "outcome": "used",
+            "helpers": []
+          },
+          {
+            "id": "p-m8",
+            "habit_id": "p-alc",
+            "created_at": "2026-11-30T19:00:00.000Z",
+            "intensity": 5,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "walk"
+            ]
+          },
+          {
+            "id": "p-m7",
+            "habit_id": "p-alc",
+            "created_at": "2026-11-29T19:00:00.000Z",
+            "intensity": 5,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "tea",
+              "music"
+            ]
+          },
+          {
+            "id": "p-m6",
+            "habit_id": "p-sugar",
+            "created_at": "2026-11-28T15:00:00.000Z",
+            "intensity": 3,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "tea"
+            ]
+          }
+        ],
+        "feelingTags": [
+          "bored",
+          "lonely",
+          "wired"
+        ],
+        "helperTags": [
+          "walk",
+          "tea",
+          "music",
+          "call mum"
+        ]
+      }
+    }
+  ],
+  "now": "2026-12-03T22:00:00.000Z",
+  "expect": {
+    "state": {
+      "watchId": "watch-aaaa",
+      "linked": true,
+      "nextSeq": 6,
+      "localHabits": [
+        {
+          "id": "w-alc",
+          "habitKind": "alcohol",
+          "created_at": "2026-11-20T09:00:00.000Z"
+        },
+        {
+          "id": "w-nic",
+          "habitKind": "nicotine",
+          "created_at": "2026-11-20T09:00:00.000Z"
+        }
+      ],
+      "outbox": [],
+      "phone": {
+        "v": 1,
+        "phoneId": "phone-1111",
+        "ack": {
+          "watchId": "watch-aaaa",
+          "seq": 5
+        },
+        "habits": [
+          {
+            "id": "p-alc",
+            "kind": "alcohol",
+            "label": "Alcohol",
+            "question": "Did you have a drink?",
+            "created_at": "2026-10-01T10:00:00.000Z",
+            "last_used_at": "2026-12-01T21:10:00.000Z"
+          },
+          {
+            "id": "p-sugar",
+            "kind": "custom",
+            "label": "Sugar",
+            "question": "Did you eat sweets?",
+            "created_at": "2026-10-05T10:00:00.000Z",
+            "last_used_at": "2026-06-01T12:00:00.000Z"
+          },
+          {
+            "id": "w-nic",
+            "kind": "nicotine",
+            "label": "Nicotine",
+            "question": "Did you use nicotine?",
+            "created_at": "2026-11-20T09:00:00.000Z",
+            "last_used_at": null
+          }
+        ],
+        "reasons": [
+          {
+            "id": "r2",
+            "habit_id": null,
+            "text": "Sleep through the night",
+            "sort_order": 1
+          },
+          {
+            "id": "r1",
+            "habit_id": null,
+            "text": "Be present with my kids",
+            "sort_order": 0
+          },
+          {
+            "id": "r3",
+            "habit_id": "p-alc",
+            "text": "Clear mornings",
+            "sort_order": 0
+          }
+        ],
+        "moments": [
+          {
+            "id": "w-m3",
+            "habit_id": "p-alc",
+            "created_at": "2026-12-03T21:30:00.000Z",
+            "intensity": 8,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "walk"
+            ]
+          },
+          {
+            "id": "w-m2",
+            "habit_id": "w-nic",
+            "created_at": "2026-12-03T08:30:00.000Z",
+            "intensity": 4,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "walk",
+              "tea"
+            ]
+          },
+          {
+            "id": "p-m9",
+            "habit_id": "p-alc",
+            "created_at": "2026-12-02T20:00:00.000Z",
+            "intensity": 6,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "music",
+              "walk"
+            ]
+          },
+          {
+            "id": "w-m1",
+            "habit_id": "p-alc",
+            "created_at": "2026-12-01T21:10:00.000Z",
+            "intensity": 7,
+            "outcome": "used",
+            "helpers": []
+          },
+          {
+            "id": "p-m8",
+            "habit_id": "p-alc",
+            "created_at": "2026-11-30T19:00:00.000Z",
+            "intensity": 5,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "walk"
+            ]
+          },
+          {
+            "id": "p-m7",
+            "habit_id": "p-alc",
+            "created_at": "2026-11-29T19:00:00.000Z",
+            "intensity": 5,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "tea",
+              "music"
+            ]
+          },
+          {
+            "id": "p-m6",
+            "habit_id": "p-sugar",
+            "created_at": "2026-11-28T15:00:00.000Z",
+            "intensity": 3,
+            "outcome": "rode_it_out",
+            "helpers": [
+              "tea"
+            ]
+          }
+        ],
+        "feelingTags": [
+          "bored",
+          "lonely",
+          "wired"
+        ],
+        "helperTags": [
+          "walk",
+          "tea",
+          "music",
+          "call mum"
+        ]
+      }
+    },
+    "watchDoc": {
+      "v": 1,
+      "watchId": "watch-aaaa",
+      "linked": true,
+      "outbox": []
+    },
+    "view": {
+      "habits": [
+        {
+          "id": "p-alc",
+          "label": "Alcohol",
+          "question": "Did you have a drink?",
+          "daysSince": 2,
+          "topHelpers": [
+            "walk",
+            "music",
+            "tea"
+          ],
+          "reasons": [
+            "Clear mornings"
+          ]
+        },
+        {
+          "id": "p-sugar",
+          "label": "Sugar",
+          "question": "Did you eat sweets?",
+          "daysSince": 185,
+          "topHelpers": [
+            "tea"
+          ],
+          "reasons": [
+            "Be present with my kids",
+            "Sleep through the night"
+          ]
+        },
+        {
+          "id": "w-nic",
+          "label": "Nicotine",
+          "question": "Did you use nicotine?",
+          "daysSince": 13,
+          "topHelpers": [
+            "walk",
+            "tea"
+          ],
+          "reasons": [
+            "Be present with my kids",
+            "Sleep through the night"
+          ]
+        }
+      ],
+      "today": [
+        {
+          "id": "w-m3",
+          "habitId": "p-alc",
+          "created_at": "2026-12-03T21:30:00.000Z",
+          "intensity": 8
+        },
+        {
+          "id": "w-m2",
+          "habitId": "w-nic",
+          "created_at": "2026-12-03T08:30:00.000Z",
+          "intensity": 4
+        }
+      ],
+      "feelingTags": [
+        "bored",
+        "lonely",
+        "wired"
+      ],
+      "helperTags": [
+        "walk",
+        "tea",
+        "music",
+        "call mum"
+      ]
+    }
+  }
+}

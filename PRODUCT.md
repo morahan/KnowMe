@@ -10,7 +10,7 @@ Self-directed adults who want to understand their habits without being lectured,
 
 ## Principles
 1. **Reflect, don't prescribe.** The app shows patterns and asks questions. It never gives orders.
-2. **Private by default.** Everything lives on the device. Only anonymous summaries ever leave it, and only when the user taps "Reflect."
+2. **Private by default.** Everything lives on the person's own devices: the phone, and a watch if they link one. No KnowMe server stores it. Only anonymous summaries ever leave, and only when the user taps "Reflect."
 3. **Ten seconds or less.** Logging a moment must be fast enough to do mid-craving.
 4. **No shame.** No streak-breaking drama, no red failure states, no "relapse" language.
 5. **Your words first.** The user's own reasons and helpers are the most powerful content in the app. Show them back.
@@ -25,9 +25,12 @@ Self-directed adults who want to understand their habits without being lectured,
 | Patterns | Local charts: intensity over time, cravings by hour, top contexts/feelings, what helps. One plain sentence under each. |
 | Reflect | Llama writes a short weekly mirror from an anonymous summary. Ends with one open question. |
 | Me | Edit habits and reasons, Get support, privacy note, demo-data switch. |
+| Watch | Standalone Apple Watch and Wear OS apps: pick preset habits, Today, a tap-through Log, I'm in it with wrist taps, Get support. No typing. Works with no phone app. A person can link the watch to the phone it is paired with, and then a moment logged on either shows on both. Plan: `WATCH_PLAN.md`. |
 
 ## Explicitly out of scope
-Accounts, cloud sync, payments, notifications, social features, the GuideMe chat coach, wearables, streak badges, gamification.
+Accounts, cloud sync, payments, notifications, social features, the GuideMe chat coach, streak badges, gamification. On the watch: Patterns, Reflect, notes, writing reasons, custom habits, complications, tiles.
+
+An optional cloud account for backup is planned as a later release (`WATCH_PLAN.md`, Release 2). Until then, nothing here needs an account.
 
 ## Data model
 - `habits(id, name, kind, created_at, question)` — nullable local-only question phrase for custom habits; editable in Me. Legacy null phrases fall back to the lowercase habit name. Presets use built-in questions.
@@ -37,6 +40,7 @@ Accounts, cloud sync, payments, notifications, social features, the GuideMe chat
   - `outcome`: rode_it_out | used (unchanged storage: No → rode_it_out, Yes → used; summaries say "times it passed" / "times you did")
   - `feelings`: bored, celebrating, lonely, restless, stressed, tired, other
   - `helpers`: call someone, food, game, music, shower, tea, walk, other
+- Watch link: two documents, `WatchDoc` and `PhoneDoc`, typed in `src/lib/watch/contract.ts`. They carry habits, reasons, tags, and moments without notes. Neither is stored on a server.
 
 ## The demo story (3 minutes)
 1. Open the app: calm, almost empty.

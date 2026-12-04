@@ -10,6 +10,7 @@ These rules override every other doc. If a feature conflicts with one, the featu
   - "You don't have to figure this out alone." and a quiet "Back" link
 - The proxy also checks input and model output. If either signals crisis, it returns `{ crisis: true }` and the app shows the same card instead of the reflection.
 - Never block or delay the card behind network calls.
+- The watch apps have no free-text field, so they have nothing to check. If one is ever added, it gets this same local check before anything is saved or sent.
 
 ## 2. The AI never…
 - gives medical advice, including withdrawal guidance (alcohol and benzodiazepine withdrawal can be dangerous; point to a doctor)
@@ -31,6 +32,8 @@ These rules override every other doc. If a feature conflicts with one, the featu
 - The summary sent to the proxy contains counts, hours, intensities, tags, and the user's reasons. No names, no device IDs beyond a random per-install ID for rate limiting.
 - The proxy logs nothing but token counts, errors, and which check flagged a crisis (`keyword`, `screen`, or `output`). Never the text, never the install ID. Crisis messages are not stored anywhere.
 - No analytics SDKs. No crash reporters that send content.
+- Watch link: nothing passes between a watch and its phone until the person taps **Link** on the watch. After that they exchange habits, reasons, tags, and moments. Notes never go to the watch, and the watch never creates one.
+- The watch link uses Apple's and Google's own device-to-device channels (WatchConnectivity, the Wear OS Data Layer). Those may relay through Apple or Google servers, encrypted. It never touches a KnowMe server. Say "your own devices" in copy, not "nothing leaves this device".
 
 ## 5. People over the app
 The **Get support** section on the Me tab is always one tap away:
@@ -39,6 +42,8 @@ The **Get support** section on the Me tab is always one tap away:
 - National Problem Gambling Helpline: 1-800-MY-RESET (1-800-697-3738) (call or text, 24/7)
 - 1-800-QUIT-NOW (nicotine)
 - "Tell someone you trust" with a share sheet that drafts a short, plain message
+
+On the watch, **Get support** is one tap from Today and lists the same four helplines as tap-to-call rows. Where the watch cannot place a call, it shows the number.
 
 ## 6. Reflection system prompt (starting point; tighten, never loosen)
 ```

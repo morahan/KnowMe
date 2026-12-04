@@ -139,3 +139,12 @@ One line each: `date | decision | why`
 2026-12-03 | After installing both apps on paired simulators, wait about a minute before testing the link | `isWatchAppInstalled` stayed false and sends failed with WCError 7006 until the install state synced
 2026-12-03 | Plan PRs land as separate commits on `feat/standalone-watch-apps`, with one GitHub PR to `main` at release | the repo has always shipped by commit; review-gated units still stop for the user's review before the merge to `main`
 2026-12-03 | Size baselines: iOS 17.12 MB (`dist/ios/7/export/KnowMe.ipa`), Android 59.93 MB (`dist/android/4/knowme-0.0.1-4.aab`) | taken from the last shipped builds instead of rebuilding `main`
+2026-12-03 | Watch contract lives in `src/lib/watch/` (types, parser, reference logic); fixtures and copy in `watch-shared/` | `tsconfig` only checks `src` and `app`; the JSON must be readable from Swift and Kotlin tests
+2026-12-03 | `src/lib/watch/reference.ts` is a TypeScript reference for the logic both watch apps implement, and it writes the expected half of each fixture | three codebases run one set of cases; a hand-written expectation would be a fourth place to be wrong
+2026-12-03 | The phone sends each habit's label and question ready to display | the watch apps then need no copy of `habitLabel` or the question rules
+2026-12-03 | Dropped the `rev` counters from the sync documents | each transport already keeps only the latest document, and applying one twice changes nothing
+2026-12-03 | `WatchDoc` carries a `watchId` and the phone's `ack` names it | without it, a reinstalled watch restarts `seq` at 1 and an old acknowledgement would discard its new changes
+2026-12-03 | A watch publishes nothing but its id before Link, and at most 200 changes per document after | consent first; and a year of standalone use must not exceed the transport's size limits
+2026-12-03 | Watch background is true black, added to the theme as `watchColors` | Wear OS quality rule WO-V13 and watch OLED displays; it sits in `src/theme/index.ts` so the theme stays the only place a color is defined
+2026-12-03 | Watch tap targets use the theme's 48 pt minimum on both platforms | the theme wins over the 44 pt figure in WATCH_PLAN.md
+2026-12-03 | `watch-shared/copy.json` repeats phrases the phone also shows; `src/lib/watch/copy.test.ts` fails if they differ | the watch apps cannot import a feature's `copy.ts`

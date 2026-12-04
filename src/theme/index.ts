@@ -25,6 +25,7 @@ const palette = {
   amberDeep: '#9A5B24', // accent as text on light bg
   sage: '#7FB3A6',      // calm trends
   sageDeep: '#3F7A6C',  // calm as text on light bg
+  black: '#000000',     // watch background only
 } as const;
 
 // ─── Semantic colors (use these) ──────────────────────────────────
@@ -65,6 +66,14 @@ const light: Colors = {
   accentText: palette.amberDeep,
   calm: palette.sage,
   calmText: palette.sageDeep,
+};
+
+// Watch apps: the dark scheme on true black, which watch displays and Wear OS
+// quality rule WO-V13 expect. `scripts/gen-watch-shared.mjs` writes these into
+// Swift and Kotlin, so the watches never hold a color of their own.
+export const watchColors: Colors = {
+  ...dark,
+  bg: palette.black,
 };
 
 // Chart series: accent first, calm second, muted for everything else.

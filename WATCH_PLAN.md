@@ -35,40 +35,40 @@ Each fact was read in Apple, Google, or library documentation on 2026-12-03, unl
 
 Sync is two small documents, one per side. Each side overwrites its own document. The other side reads the latest copy whenever its app is open. The same shape runs on Apple (`updateApplicationContext`) and on Wear OS (one `DataItem` per side).
 
+The types live in `src/lib/watch/contract.ts`. The logic both watch apps follow lives in `src/lib/watch/reference.ts`, and `watch-shared/fixtures/` holds the cases all three codebases must pass.
+
 ```ts
-// Written by the watch.
-type WatchDoc = {
-	v: 1;
-	linked: boolean;            // the person tapped Link on the watch
-	phoneRev: number | null;    // last PhoneDoc.rev the watch applied
-	outbox: WatchChange[];      // every change the phone has not confirmed
-};
+// Written by the watch. `outbox` is empty until the person taps Link.
+type WatchDoc = { v: 1; watchId: string; linked: boolean; outbox: WatchChange[] };
 type WatchChange =
 	| { seq: number; kind: 'habit'; id: string; habitKind: PresetKind; created_at: string }
 	| { seq: number; kind: 'moment'; id: string; habit_id: string; created_at: string;
 	    intensity: number; context: Context; feelings: string[]; outcome: Outcome; helpers: string[] };
 
-// Written by the phone, and only after WatchDoc.linked is true.
+// Written by the phone, and only after it reads `linked: true`.
 type PhoneDoc = {
 	v: 1;
-	installId: string;          // random, local, new for this purpose; a changed value means a new phone install
-	rev: number;                // goes up when the snapshot changes
-	ackedSeq: number;           // highest watch seq the phone has saved
-	habits: (Habit & { last_used_at: string | null })[];
+	phoneId: string;                              // random, local; a new value means a new phone install
+	ack: { watchId: string; seq: number } | null; // highest watch change the phone has saved
+	habits: { id; kind; label; question; created_at; last_used_at }[];
 	reasons: Reason[];
-	moments: Omit<Moment, 'note'>[];   // last 90 days, newest 300 at most
+	moments: { id; habit_id; created_at; intensity; outcome; helpers }[]; // last 90 days, newest 300
+	feelingTags: string[];
+	helperTags: string[];
 };
 ```
 
 Rules that follow from the shape:
 
-- The phone is the source of truth once linked. The watch holds a copy of the phone snapshot, plus its own unconfirmed changes on top.
-- Before linking, the watch is its own source of truth. At the first link, its whole history is its `outbox`.
-- The phone saves a watch change with `INSERT OR IGNORE` by `id`, and stores `ackedSeq` in the same transaction. Reading the same `WatchDoc` twice changes nothing.
-- The watch applies a `PhoneDoc` only when `rev` is higher than the one it holds. It then drops `outbox` entries at or below `ackedSeq`.
+- The phone is the source of truth once linked. The watch shows the phone's snapshot, plus its own unconfirmed changes on top.
+- Before linking, the watch is its own source of truth. Its whole history waits in its `outbox`, and none of it is published.
+- A long history drains 200 changes at a time, oldest first.
+- The phone saves a watch change with `INSERT OR IGNORE` by `id`, and stores the acknowledged `seq` in the same transaction. Reading the same `WatchDoc` twice changes nothing.
+- The watch drops an `outbox` entry only when the `ack` names its own `watchId`. A reinstalled watch gets a new `watchId`, so an old acknowledgement cannot discard new changes.
 - A watch habit with the same preset kind as a phone habit merges into the phone habit. The phone keeps a map from watch habit id to phone habit id in `settings`.
+- The phone sends each habit's label and question ready to display, so the watch apps hold no naming logic.
 - Notes never go to the watch. The watch has no text input, so it never creates one.
-- Nothing leaves the phone until the person taps **Link** on the watch.
+- A `PhoneDoc` from a different `phoneId` unlinks the watch, and the watch asks again. The watch keeps what it had. A new phone install starts from its own data plus whatever the watch had not yet confirmed. Restoring a phone from a watch is not in Release 1.
 - The watch creates ids as UUIDs so they stay unique when Release 2 adds a server.
 
 ## Watch screens
@@ -119,11 +119,11 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ### PR1. Contract, generated constants, and docs
 
-- [ ] Depends on: PR0.
-- [ ] Files: `watch-shared/`, `scripts/gen-watch-shared.mjs`, `PRODUCT.md`, `SAFETY.md`, `STRUCTURE.md`, `DECISIONS.md`, `README.md`.
-- [ ] Change: the `WatchDoc` and `PhoneDoc` fixtures (first link, repeat read, habit merge, new phone install, 300-moment cap), the generator, and doc updates. `PRODUCT.md` moves wearables into scope and rewrites principle 2 as "on your own devices". `SAFETY.md` section 4 gains the watch link rules (no notes, no KnowMe server, link only after consent).
-- [ ] Result: `node scripts/gen-watch-shared.mjs --check` exits 0, and exits 1 after a color in `src/theme/index.ts` changes.
-- [ ] Unit: a Jest test parses every fixture against the TypeScript types.
+- [x] Depends on: PR0 (Spikes A and B; Spike C is open).
+- [x] Files: `src/lib/watch/`, `watch-shared/`, `scripts/gen-watch-shared.mjs`, `src/theme/index.ts`, `PRODUCT.md`, `SAFETY.md`, `STRUCTURE.md`, `DECISIONS.md`, `README.md`.
+- [x] Change: the contract types and parser, the reference watch logic, ten watch fixtures (standalone, first link, partial acknowledgement, new phone install, and six more), the shared copy with a parity test against the phone copy, the generator, and doc updates. The phone-side fixtures land with PR2. `PRODUCT.md` moves wearables into scope and rewrites principle 2 as "on your own devices". `SAFETY.md` section 4 gains the watch link rules (no notes, no KnowMe server, link only after consent).
+- [x] Result: `node scripts/gen-watch-shared.mjs --check` exits 0, and exits 1 after a color in `src/theme/index.ts` changes. Observed 2026-12-03.
+- [x] Unit: Jest runs every watch fixture through the reference and through `parseWatchDoc`, and checks the generated files are current.
 - [ ] Live: none. Nothing runs on a device yet.
 - [ ] Perf: none.
 
@@ -143,7 +143,7 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 - [ ] Files: `targets/watch/`, `app.json`, the plugin PR0 chose, `justfile`.
 - [ ] Change: the five screens over a local store (one Codable file, written to a temporary path and renamed). The breath session tries `WKExtendedRuntimeSession` so the wrist taps continue with the wrist down. The timer reads an end time, so it is correct after the app is reopened.
 - [ ] Unit: XCTest for days-since, top helpers, and the store, run against the PR1 fixtures.
-- [ ] Live: Apple Watch Series 12 (42mm) and Ultra 4 simulators, with no iOS app installed. Fresh install, Setup, log a moment, relaunch. Pass: the moment is still there, Today shows "0 days" after a Yes, the Log flow takes under 10 seconds on a recording, and every tap target is at least 44 pt at the largest text size. Screenshots of all five screens go in the PR.
+- [ ] Live: Apple Watch Series 12 (42mm) and Ultra 4 simulators, with no iOS app installed. Fresh install, Setup, log a moment, relaunch. Pass: the moment is still there, Today shows "0 days" after a Yes, the Log flow takes under 10 seconds on a recording, and every tap target is at least 48 pt at the largest text size. Screenshots of all five screens go in the PR.
 - [ ] Perf: `.ipa` size. Fails if it grows more than 5 MB over the PR0 baseline.
 
 ### PR4. Apple link

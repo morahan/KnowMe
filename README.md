@@ -26,6 +26,16 @@ First launch offers setup: pick what you are tracking and write your reasons. Ev
 yarn typecheck && yarn lint && yarn test
 ```
 
+## Watch apps
+
+`WATCH_PLAN.md` is the plan. The Apple Watch app is in `targets/watch/` and the Wear OS app is in `wear/`. Both take their colors and words from generated files. After a change to `src/theme/index.ts` or `watch-shared/copy.json`, run:
+
+```sh
+node scripts/gen-watch-shared.mjs
+```
+
+`yarn test` fails while the generated files are stale. After a deliberate change to `src/lib/watch/reference.ts`, rewrite the expected half of the fixtures with `UPDATE_WATCH_FIXTURES=1 yarn test src/lib/watch/reference`, and read the diff.
+
 ## Ship to the stores
 
 ```sh

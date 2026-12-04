@@ -37,6 +37,7 @@ knowme/
 │   │   ├── patterns/     local charts and one-line insights
 │   │   ├── reflect/      AI mirror: builds summary, calls proxy, shows letter
 │   │   ├── me/           edit habits/reasons, get support, privacy, demo switch
+│   │   ├── watch-link/   merges what a linked watch sends, builds what the phone sends back
 │   │   ├── safety/       crisis detection + crisis card (shared by all)
 │   │   └── demo-data/    seeds 21 days of realistic moments
 │   │
@@ -48,9 +49,14 @@ knowme/
 │   │   ├── schema.ts
 │   │   └── repos/        habits.ts, reasons.ts, moments.ts
 │   └── lib/             ← tiny pure helpers (dates, ids, stats math)
+│       └── watch/        the watch link contract, and the reference logic both watch apps follow
 │
-├── scripts/             ← release-version.sh: deploy's version/build prompt and bump
+├── scripts/             ← release-version.sh: deploy's version/build prompt and bump; gen-watch-shared.mjs: watch brand and copy
 ├── plugins/             ← Expo config plugins (android/ and ios/ are generated; edit here, never there)
+├── modules/watch-link/  ← local Expo module: the native half of the watch link (Swift, Kotlin)
+├── targets/watch/       ← Apple Watch app (SwiftUI). `Generated/` is written by a script; never edit it
+├── wear/                ← Wear OS app (Kotlin, Compose), its own Gradle project
+├── watch-shared/        ← what both watch apps share: copy.json and the test fixtures
 │
 ├── proxy/               ← Vercel serverless function for Llama
 │   ├── api/reflect.ts   ← the only endpoint
@@ -94,6 +100,8 @@ app/  →  features/  →  ui/, theme/, db/, lib/
 4. Only `db/repos` touch SQLite. Features call repos through their own `hooks.ts`.
 5. `theme/` imports nothing. `lib/` imports nothing from the app.
 6. Only `features/reflect` talks to the network, and only to `proxy/`.
+7. Only `features/watch-link` talks to a watch, and only through `modules/watch-link`.
+8. The watch apps take every color, duration, and word from `targets/watch/Generated/` and `wear/.../generated/`. Change `src/theme/index.ts` or `watch-shared/copy.json`, then run `node scripts/gen-watch-shared.mjs`.
 
 ## Naming
 - Folders: `kebab-case` (`log-moment`, `demo-data`)
