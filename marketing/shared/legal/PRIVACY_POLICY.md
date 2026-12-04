@@ -1,24 +1,41 @@
 # KnowMe Privacy Policy
 
-_Last updated: version 0.0.1 launch. Host this file at a public URL and link it in
+_Last updated: version 0.1.0 (the watch apps). Host this file at a public URL and link it in
 App Store Connect and Google Play Console before submitting._
 
 ## The short version
 
-KnowMe stores your journal on your phone, and only on your phone. We have no accounts,
-no servers holding your journal, no analytics, and no advertising. We cannot see what
-you log, and neither can anyone else through us.
+KnowMe stores your journal on your own devices: your phone, and your watch if you use
+KnowMe there. We have no accounts, no servers holding your journal, no analytics, and no
+advertising. We cannot see what you log, and neither can anyone else through us.
 
 ## What KnowMe stores, and where
 
 Everything you enter — the habits you track, your reasons, your logged moments, and your
 settings — is stored in a single database on your device (on-device SQLite). It is never
-uploaded, synced, or backed up by KnowMe. On Android, system cloud backup of the app
-database is disabled. If you delete the app, this data is deleted with it.
+uploaded to us or backed up by KnowMe. On Android and Wear OS, system cloud backup of
+the app's data is disabled. If you delete the app, this data is deleted with it.
+
+## KnowMe on a watch
+
+KnowMe for Apple Watch and for Wear OS works without the phone app. What you log on the
+watch is stored on the watch.
+
+If KnowMe is on your phone and on the watch paired with it, the watch asks once whether
+to link them. Nothing passes between them unless you choose **Link**. After that, the
+habits you track and your logged moments (time, intensity, where, feelings, whether you
+did it, and what helped) are copied between your watch and your phone, so each shows
+what the other noted. The reasons you wrote on the phone are copied to the watch, so
+"I'm in it" can show them to you. Your notes are not copied: they stay on the phone.
+
+The copy travels over the connection your watch already has with your phone, which
+Apple or Google runs. When the two are apart, Apple or Google may relay it between
+them. Google says this relay is end-to-end encrypted. It never goes to a KnowMe
+server, and we never receive it. Reflect is not on the watch.
 
 ## The one exception: Reflect (only when you tap it)
 
-Nothing leaves your phone unless you tap **Reflect**. When you do, KnowMe builds a brief,
+Apart from a watch you chose to link, nothing leaves your phone unless you tap **Reflect**. When you do, KnowMe builds a brief,
 anonymous summary of your week on the device — counts of moments, times of day, intensity
 averages, your most common contexts, feelings and helpers, the habits you track, and the
 reasons you wrote to be shown back to you — and sends that summary over an encrypted
@@ -33,7 +50,7 @@ reflection. Key facts:
 - A random per-install identifier is used solely to rate-limit Reflect requests.
 
 Patterns, charts, logging, and the "I'm in it" breathing flow all work entirely offline
-and never send anything anywhere.
+and never send anything to us.
 
 ## Crisis safety
 

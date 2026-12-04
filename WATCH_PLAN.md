@@ -185,11 +185,21 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ### PR7. Release prep
 
-- [ ] Depends on: PR4, PR6.
-- [ ] Files: `justfile`, `scripts/`, `ios/ci_scripts/ci_post_clone.sh`, `marketing/`, `websites/knowmejournal.com` (privacy page), `app.json` (version 0.1.0).
-- [ ] Change: an App ID and an App Store profile for `com.freiolabs.knowme.watchkitapp` through `scripts/asc.mjs`, a manual-signing export that names both profiles, `just deploy-wear` signing with `~/.knowme/upload.jks`, watch screenshots (one Apple size across all sets, and Wear OS at 1:1 and at least 384 px), listing text, and the privacy page update.
-- [ ] Live: the iOS archive passes `altool --validate-app`. The Wear bundle uploads to the Wear OS internal track and installs on your watch from Play. The iOS build installs from TestFlight.
-- [ ] Perf: `.aab` and `.ipa` sizes against the PR0 baselines, same 5 MB limit.
+Done as far as it goes without an upload, 2026-12-03. Nothing was sent to TestFlight or Play.
+
+- [x] Depends on: PR4, PR6.
+- [x] `just deploy-wear` makes `dist/wear/<build>/knowme-wear-<version>-<build>.aab`. `just deploy` and `just deploy-android` make it too, before the bump. Run through its private step: the bundle's certificate matches `~/.knowme/upload.jks` (SHA-256 `78:26:A0:…:96:79`), and an unsigned bundle fails the recipe's check.
+- [x] The Wear OS app reads its version from `app.json`: the same name, and the phone's build number plus 100000.
+- [x] `app.json` is at 0.1.0, build 9. Build 8 shipped as 0.0.3 on 2026-11-25.
+- [x] The App ID and App Store profile for `com.freiolabs.knowme.watchkitapp` exist (made in PR0).
+- [ ] `just deploy-ios` signs by hand with both profiles and uploads with `altool`. Written, not run end to end: the signing keychain was locked and the stored password does not open it (see `TODO.md`). The same commands passed by hand in PR3.
+- [x] Watch screenshots: `marketing/ios/v0.1.0/screenshots/Apple-Watch/` (422×514, one size for every slot) and `marketing/android/v0.1.0/screenshots/Wear-OS/` (454×454). Both sets are stand-ins to shoot again from the builds that ship.
+- [x] Listing text, release notes, review notes, and the Wear OS console steps: `marketing/ios/v0.1.0/` and `marketing/android/v0.1.0/`.
+- [x] Privacy policy source updated: `marketing/shared/legal/PRIVACY_POLICY.md`. The live page is not.
+- [ ] `ios/ci_scripts/ci_post_clone.sh` is unchanged and unproven with the watch target.
+- [ ] Live: the iOS archive passes `altool --validate-app` as 0.1.0 build 9. The Wear bundle uploads to the Wear OS internal track and installs on your watch from Play. The iOS build installs from TestFlight. All three need an upload, so they wait for the go.
+- [x] Perf, Android: the phone `.aab` is 60.30 MB with the link module, against the 59.93 MB baseline: 0.37 MB more. The Wear OS `.aab` is 3.48 MB, a separate download.
+- [ ] Perf, iOS: the signed `.ipa` was 17.59 MB at PR3, 0.47 MB over the baseline. Not measured again with the link, because signing is blocked (above).
 
 ### PR8. Submit for review
 

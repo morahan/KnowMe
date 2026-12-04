@@ -5,6 +5,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization") version "2.2.10"
 }
 
+// The phone app's release numbers, so one release carries one version on the phone and the watch.
+val expo = (groovy.json.JsonSlurper().parseText(
+    providers.fileContents(rootProject.layout.projectDirectory.file("../app.json")).asText.get(),
+) as Map<*, *>)["expo"] as Map<*, *>
+
 android {
     namespace = "com.freiolabs.knowme.wear"
     // Compose 1.13 needs the 37.1 APIs. targetSdk stays where the phone app is.
@@ -14,9 +19,9 @@ android {
         applicationId = "com.freiolabs.knowme"
         minSdk = 30
         targetSdk = 36
-        // Starts at 100000 so a watch build number never meets a phone build number.
-        versionCode = 100001
-        versionName = "0.1.0"
+        // Play wants a number no phone build uses: the phone's build number, plus 100000.
+        versionCode = 100000 + ((expo["android"] as Map<*, *>)["versionCode"] as Int)
+        versionName = expo["version"] as String
     }
     buildFeatures { compose = true }
     testOptions {

@@ -199,3 +199,13 @@ One line each: `date | decision | why`
 2026-12-03 | The Wear Data Layer client is created inside a guarded start | a watch or test with no Play services has no link, and the app is whole without it
 2026-12-03 | The phone's Android link module uses the classic Expo module API, listed in `expo-module.config.json` | the same shape as the Swift half, and well documented
 2026-12-03 | On both watches the Link question waits until Today is on screen | it must never come up over I'm in it or a half-made log; the urge screen is not a place for a question about syncing
+2026-12-03 | The Wear OS app reads its version from `app.json`: the same name, and the phone's build number plus 100000 | one release carries one version on both devices, and Play never sees a number twice
+2026-12-03 | `just deploy` and `just deploy-android` also build the signed Wear OS bundle, before the bump; `just deploy-wear` builds it alone | the watch and phone should ship as a pair with matching numbers
+2026-12-03 | The Wear ship step fails unless `jarsigner` verifies the bundle | Gradle builds an unsigned bundle without complaint when the key never reaches it
+2026-12-03 | `just deploy-ios` signs by hand (unsigned archive, manual export naming both profiles) and uploads with `altool` | the path every build since 3 took by hand, now with the watch app's profile; it replaces automatic signing, which never worked with the API key
+2026-12-03 | `app.json` moved to 0.1.0, build 9 | App Store Connect shows build 8 shipped as 0.0.3 on 2026-11-25, so 8 is spent and the version must pass 0.0.3
+2026-12-03 | Store text says "your own devices" and "never through a KnowMe server", not "only on this phone" and not "direct" | a linked watch holds a copy, and Apple or Google can relay the link when the devices are apart
+2026-12-03 | App Privacy and Data safety stay as published for 0.1.0 | the link moves data between the person's own devices and KnowMe never receives it, which neither store counts as collecting
+2026-12-03 | Wear OS store screenshots keep the circle cut on rows at the screen edge | it is the app's own drawing (Wear Compose's swipe-to-dismiss box clips to the round screen), not a mask; Play forbids masks and frames, so nothing was added
+2026-12-03 | Watch screenshots go in `screenshots/Apple-Watch/` and `screenshots/Wear-OS/` as unedited captures, with no marketing frame | Play forbids added text and frames on Wear OS screenshots; the same plain set on Apple keeps one look
+2026-12-03 | PR7 size: phone `.aab` 60.30 MB, 0.37 MB over the 59.93 MB baseline; Wear OS `.aab` 3.48 MB | inside the plan's 5 MB limit; the watch bundle is its own download

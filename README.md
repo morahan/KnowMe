@@ -66,12 +66,17 @@ The walk runs under Robolectric, not on a watch. It proves the screens, the flow
 
 ```sh
 just deploy           # both stores, one build number   (alias: cb-deploy)
-just deploy-ios       # App Store Connect / TestFlight   (aliases: cb-deploy-ios, cb-deploy-testflight)
-just deploy-android   # signed .aab, upload in Play Console (alias: cb-deploy-android)
+just deploy-ios       # App Store Connect / TestFlight, with the Apple Watch app inside (aliases: cb-deploy-ios, cb-deploy-testflight)
+just deploy-android   # signed .aabs for the phone and for Wear OS, upload in Play Console (alias: cb-deploy-android)
+just deploy-wear      # only the signed Wear OS .aab
 just cb               # clean build only: wipe caches, node_modules, ios/, android/; reinstall; prebuild
 ```
 
 Version and build live in `app.json` (`expo.version`, `ios.buildNumber`, `android.versionCode`), which always holds the build that ships next. Each deploy asks *"Is this Version 0.0.1, build 1 on …? [y/N]"* and lets you fix the build, the version, or both. Then it runs `just cb` and the checks, builds, and ships. Once a build number is spent, it commits `app.json` with the next one (not pushed). The Play upload key lives in `~/.knowme/` and is created on first run. Back it up.
+
+The Wear OS app takes its numbers from the same place: the same version name, and the phone's build number plus 100000, so Play never sees one number twice. Its bundle lands in `dist/wear/<build>/`, signed with the same upload key as the phone app. The watch link needs that: the Data Layer only joins two apps with one signature.
+
+The iOS upload is signed by hand, because the API key can't use Apple's cloud-managed certificates. `~/.knowme/ios-distribution/` holds the Apple Distribution identity in its own keychain and one App Store profile for each app: `KnowMe_App_Store.mobileprovision` and `KnowMe_Watch_App_Store.mobileprovision`.
 
 For reliable iOS uploads from the terminal, create an App Store Connect API key (App Store Connect → Users and Access → Integrations → Team Keys, role App Manager), save the `.p8` in `~/.knowme/`, and add `~/.knowme/app-store-connect.env`:
 
@@ -81,7 +86,7 @@ ASC_ISSUER_ID=00000000-0000-0000-0000-000000000000
 ASC_KEY_PATH=$HOME/.knowme/AuthKey_ABC123DEFG.p8
 ```
 
-Without it, the upload uses the Apple ID signed in to Xcode. If an upload fails, the archive opens in Organizer; upload it there, then run `just release-bump`. "Upload Symbols Failed" for React, ReactNativeDependencies and hermesvm is a harmless warning: React Native ships those frameworks prebuilt without dSYMs.
+If an upload fails, the signed app stays in `dist/ios/<build>/export/KnowMe.ipa`; upload it (Transporter works too), then run `just release-bump`. "Upload Symbols Failed" for React, ReactNativeDependencies and hermesvm is a harmless warning: React Native ships those frameworks prebuilt without dSYMs.
 
 ## How it works
 

@@ -79,18 +79,22 @@ wear-test:
 wear-build:
     cd wear && JAVA_HOME="$(/usr/libexec/java_home -v 17)" ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}" ./gradlew :app:bundleRelease
 
+# Confirm version and build, test, then make only the signed Wear OS .aab
+deploy-wear: (release-confirm "Wear OS") wear-test android-keystore _ship-wear release-bump
+
 # Live walk of the Apple link on a paired iPhone and Apple Watch simulator. Needs `just prebuild` first.
 watch-link-walk:
     scripts/watch-link-walk.sh
 
-# Confirm version and build, clean build, then ship to both stores
-deploy: (release-confirm "both Android and iOS") cb check android-keystore _ship-ios release-bump _ship-android
+# Confirm version and build, clean build, then ship to both stores. The Wear OS bundle is built
+# before the bump, because it reads its build number from app.json.
+deploy: (release-confirm "both Android and iOS") cb check wear-test android-keystore _ship-wear _ship-ios release-bump _ship-android
 
 # Confirm version and build, clean build, then upload to App Store Connect (TestFlight)
 deploy-ios: (release-confirm "iOS") cb check _ship-ios release-bump
 
-# Confirm version and build, clean build, then make a signed .aab for Google Play
-deploy-android: (release-confirm "Android") cb check android-keystore _ship-android release-bump
+# Confirm version and build, clean build, then make signed .aabs for Google Play: phone and Wear OS
+deploy-android: (release-confirm "Android") cb check wear-test android-keystore _ship-wear _ship-android release-bump
 
 alias cb-deploy := deploy
 alias cb-deploy-ios := deploy-ios
@@ -105,22 +109,40 @@ release-confirm label="both Android and iOS":
 release-bump:
     @scripts/release-version.sh bump
 
+# Archive, then sign the iPhone app and the Apple Watch app inside it into dist/ios/<build>/export/KnowMe.ipa
 [private]
-_ship-ios:
+_ipa-ios:
     #!/usr/bin/env bash
     set -euo pipefail
     export EXPO_PUBLIC_PROXY_URL={{proxy_url}}
     build="$(node -p "require('./app.json').expo.ios.buildNumber")"
     out="dist/ios/$build"
-    mkdir -p "$out"
+    signing="{{signing_dir}}/ios-distribution"
+    rm -rf "$out/export" && mkdir -p "$out"
+
+    # Signing is by hand: the API key can't use Apple's cloud-managed certificates. The Apple
+    # Distribution identity lives in its own keychain, and each app has an App Store profile.
+    printf 'unlock-keychain -p "%s" "%s"\n' "$(cat "$signing/keychain.pass")" "$signing/freio-signing.keychain-db" | security -i 2>/dev/null \
+      || echo "The stored password did not open the signing keychain. If it is locked, macOS will ask for it."
+    profiles="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
+    mkdir -p "$profiles"
+    for profile in KnowMe_App_Store KnowMe_Watch_App_Store; do
+      uuid="$(security cms -D -i "$signing/$profile.mobileprovision" 2>/dev/null | plutil -extract UUID raw -)"
+      cp "$signing/$profile.mobileprovision" "$profiles/$uuid.mobileprovision"
+    done
     cat > "$out/ExportOptions.plist" <<EOF
     <?xml version="1.0" encoding="UTF-8"?>
     <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
     <plist version="1.0"><dict>
       <key>method</key><string>app-store-connect</string>
-      <key>destination</key><string>upload</string>
+      <key>destination</key><string>export</string>
       <key>teamID</key><string>{{team_id}}</string>
-      <key>signingStyle</key><string>automatic</string>
+      <key>signingStyle</key><string>manual</string>
+      <key>signingCertificate</key><string>Apple Distribution</string>
+      <key>provisioningProfiles</key><dict>
+        <key>com.freiolabs.knowme</key><string>KnowMe App Store</string>
+        <key>com.freiolabs.knowme.watchkitapp</key><string>KnowMe Watch App Store</string>
+      </dict>
       <key>uploadSymbols</key><true/>
       <key>manageAppVersionAndBuildNumber</key><false/>
     </dict></plist>
@@ -129,27 +151,33 @@ _ship-ios:
     echo "Archiving iOS build $build (log: $out/archive.log)…"
     xcodebuild -workspace ios/KnowMe.xcworkspace -scheme KnowMe -configuration Release \
       -destination 'generic/platform=iOS' -archivePath "$out/KnowMe.xcarchive" \
-      -allowProvisioningUpdates archive > "$out/archive.log" 2>&1 \
+      CODE_SIGNING_ALLOWED=NO archive > "$out/archive.log" 2>&1 \
       || { tail -40 "$out/archive.log"; exit 1; }
 
-    # An App Store Connect API key is the reliable way to upload from the command line.
-    # Without one, xcodebuild uses the Apple ID signed in to Xcode.
-    auth=()
-    if [ -f "{{signing_dir}}/app-store-connect.env" ]; then
-      source "{{signing_dir}}/app-store-connect.env"
-      : "${ASC_ISSUER_ID:?Add your Issuer ID to {{signing_dir}}/app-store-connect.env (App Store Connect → Users and Access → Integrations → Team Keys)}"
-      auth=(-authenticationKeyPath "$ASC_KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-    fi
+    echo "Signing (log: $out/export.log)…"
+    xcodebuild -exportArchive -archivePath "$out/KnowMe.xcarchive" \
+      -exportOptionsPlist "$out/ExportOptions.plist" -exportPath "$out/export" > "$out/export.log" 2>&1 \
+      || { tail -20 "$out/export.log"; exit 1; }
+    echo "Signed app: $out/export/KnowMe.ipa"
+
+[private]
+_ship-ios: _ipa-ios
+    #!/usr/bin/env bash
+    set -euo pipefail
+    build="$(node -p "require('./app.json').expo.ios.buildNumber")"
+    out="dist/ios/$build"
+    source "{{signing_dir}}/app-store-connect.env"
+    : "${ASC_ISSUER_ID:?Add your Issuer ID to {{signing_dir}}/app-store-connect.env (App Store Connect → Users and Access → Integrations → Team Keys)}"
 
     echo "Uploading to App Store Connect (log: $out/upload.log)…"
-    if ! xcodebuild -exportArchive -archivePath "$out/KnowMe.xcarchive" \
-      -exportOptionsPlist "$out/ExportOptions.plist" -exportPath "$out/export" \
-      -allowProvisioningUpdates ${auth[@]+"${auth[@]}"} > "$out/upload.log" 2>&1; then
+    # altool finds AuthKey_<key id>.p8 in this folder.
+    API_PRIVATE_KEYS_DIR="$(dirname "$ASC_KEY_PATH")" xcrun altool --upload-app -f "$out/export/KnowMe.ipa" -t ios \
+      --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$out/upload.log" 2>&1 || true
+    if ! grep -q "UPLOAD SUCCEEDED" "$out/upload.log"; then
       tail -20 "$out/upload.log"
       echo ""
-      echo "Upload failed; build $build is not marked spent. Opening the archive in Xcode Organizer:"
-      echo "click Distribute App to upload it by hand, then run: just release-bump"
-      open "$out/KnowMe.xcarchive"
+      echo "Upload failed; build $build is not marked spent. The signed app is $out/export/KnowMe.ipa."
+      echo "Once it is uploaded (Transporter works too), run: just release-bump"
       exit 1
     fi
 
@@ -187,6 +215,35 @@ _ship-android:
     echo "Upload it in Play Console → KnowMe → Test and release."
     open -R "$aab"
     open "https://play.google.com/console"
+
+[private]
+_ship-wear:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export JAVA_HOME="$(/usr/libexec/java_home -v 17)" ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
+    source "{{signing_dir}}/android-signing.env"
+    # The watch build number is the phone's plus 100000 (wear/app/build.gradle.kts).
+    read -r version build < <(node -p "const {expo} = require('./app.json'); expo.version + ' ' + (100000 + expo.android.versionCode)")
+    out="dist/wear/$build"
+    mkdir -p "$out"
+
+    echo "Building Wear OS bundle $build (log: $out/build.log)…"
+    # The same upload key as the phone app: Play and the watch link both need one signature.
+    (cd wear && env \
+      "ORG_GRADLE_PROJECT_android.injected.signing.store.file={{signing_dir}}/upload.jks" \
+      "ORG_GRADLE_PROJECT_android.injected.signing.store.password=$KNOWME_UPLOAD_PASSWORD" \
+      "ORG_GRADLE_PROJECT_android.injected.signing.key.alias=upload" \
+      "ORG_GRADLE_PROJECT_android.injected.signing.key.password=$KNOWME_UPLOAD_PASSWORD" \
+      ./gradlew :app:bundleRelease) > "$out/build.log" 2>&1 \
+      || { tail -40 "$out/build.log"; exit 1; }
+
+    aab="$out/knowme-wear-$version-$build.aab"
+    cp wear/app/build/outputs/bundle/release/app-release.aab "$aab"
+    # Gradle builds an unsigned bundle without complaint if the key never reached it.
+    "$JAVA_HOME/bin/jarsigner" -verify "$aab" | grep -q "jar verified" || { echo "$aab is not signed"; exit 1; }
+    echo "Signed Wear OS bundle: $aab"
+    echo "Upload it in Play Console → KnowMe → Test and release → Wear OS."
+    open -R "$aab"
 
 # Create the Play upload key once (kept outside the repo)
 android-keystore:

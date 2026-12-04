@@ -23,6 +23,7 @@ marketing/
         iPhone-6.9/             ← 1290×2796 + device-captures/ (real app)
         iPhone-Duo/             ← 2007×2853 portrait frames; device-captures/ are the open inner display (2853×2007)
         iPad-13/                ← 2064×2752 + device-captures/ (real app)
+        Apple-Watch/            ← 422×514, from v0.1.0: unedited captures, no frames (upload 01→05)
       hero/                     ← product page banner: App Store "Header", 3840×1646
       icon/                     ← 1024×1024 App Store icon (reference copy; the build carries the real one)
   android/
@@ -32,6 +33,7 @@ marketing/
       listing/                  ← Data safety, declarations, asset table
       screenshots/
         Phone/                  ← 1080×1920 + device-captures/ (real app)
+        Wear-OS/                ← 454×454, from v0.1.0: unedited captures, no frames or masks (upload 01→05)
       hero/                     ← product page banner: Play "Feature graphic", 1024×500 (required)
       icon/                     ← 512×512 Play listing icon
   shared/
@@ -92,6 +94,19 @@ marketing/
 | Play release notes | [android/v0.0.1/releasenotes/2026.11.06-ReleaseNotes.md](android/v0.0.1/releasenotes/2026.11.06-ReleaseNotes.md) |
 | Regenerate images | `/tmp/knowme-venv/bin/python marketing/tools/generate_screenshots.py` |
 | Upload a screenshot slot | `node scripts/asc-screenshots.mjs 0.0.2 APP_IPHONE_DUO marketing/ios/v0.0.2/screenshots/iPhone-Duo` |
+
+## v0.1.0 (2026.12.03, the watch apps, not submitted yet)
+
+| Need | Go to |
+|---|---|
+| Apple Watch screenshots | [ios/v0.1.0/screenshots/Apple-Watch/](ios/v0.1.0/screenshots/Apple-Watch/) |
+| Wear OS screenshots | [android/v0.1.0/screenshots/Wear-OS/](android/v0.1.0/screenshots/Wear-OS/) |
+| App Store copy and What's New | [ios/v0.1.0/description/](ios/v0.1.0/description/) · [ios/v0.1.0/releasenotes/](ios/v0.1.0/releasenotes/) |
+| Play copy and release notes | [android/v0.1.0/description/](android/v0.1.0/description/) · [android/v0.1.0/releasenotes/](android/v0.1.0/releasenotes/) |
+| Review notes, watch screenshot order, Wear OS console steps | [ios/v0.1.0/listing/](ios/v0.1.0/listing/) · [android/v0.1.0/listing/](android/v0.1.0/listing/) |
+
+Phone, iPad, hero, and icon images are copies of v0.0.2. `tools/generate_screenshots.py` still writes to
+v0.0.2: bump `VERSION` there before regenerating.
 
 ## Starting v0.0.2 (checklist)
 
