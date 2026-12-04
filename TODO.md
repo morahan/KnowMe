@@ -1,6 +1,7 @@
 # TODO.md
 
 ## Watch apps (WATCH_PLAN.md)
+- [ ] `ReflectCard › gives up with the calm error when the proxy never answers` fails in about half of full `yarn test` runs while this Mac is under heavy load (load average over 100 from other work), and passes alone 3 of 3 times. Nothing under `src/features/reflect` changed on this branch. Find why its fake-timer wait depends on real time (2026-12-03).
 - [ ] PR2 live walk of the phone app is not done. The Device panel driver answered "Remote daemon RPC protocol is incompatible" (daemon 0.21.36 running, 0.21.41 required), and restarting it would cut off other sessions. Walk Setup, Log, Today, I'm in it, Patterns, and Me on iOS and Android once it works, and confirm a moment still saves with the database change listener on (2026-12-03).
 - [ ] iOS cold start before and after the watch link, 5 runs each on a Release build. Do it in PR4 when `modules/watch-link` first runs at launch (2026-12-03).
 - [ ] Onboarding still says "Everything stays on this phone. No account." It is true until a person links a watch, which is their own choice. Revisit the line, and the store screenshot that shows it, when the watch apps ship (2026-12-03).
