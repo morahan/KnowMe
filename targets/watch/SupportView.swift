@@ -19,7 +19,7 @@ struct SupportView: View {
           .padding(.vertical, Brand.spaceXs)
           .frame(maxWidth: .infinity, minHeight: Brand.touchMin, alignment: .leading)
           .background(Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radius))
-          .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.border))
+          .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(Brand.border, lineWidth: Brand.stroke))
         }
         .buttonStyle(.plain)
       }

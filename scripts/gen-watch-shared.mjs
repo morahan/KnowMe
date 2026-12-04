@@ -35,6 +35,7 @@ const MOTION_KEYS = ['fast', 'base', 'slow', 'breathIn', 'breathOut'];
 const motions = MOTION_KEYS.map((key) => [key, Number(need(motion, key, 'motion'))]);
 const radius = Number(block(/export const radius = \{ md: (\d+)/, 'radius.md'));
 const touchMin = Number(block(/export const touch = \{ min: (\d+)/, 'touch.min'));
+const stroke = Number(block(/export const divider = \{[^}]*stroke: (\d+)/, 'divider.stroke'));
 const space = pairs(block(/export const space = \{([^}]*)\}/, 'space'), /(\w+): (\d+)/g);
 const SPACE_KEYS = ['xs', 'sm', 'md', 'lg'];
 const spaces = SPACE_KEYS.map((key) => [key, Number(need(space, key, 'space'))]);
@@ -62,6 +63,7 @@ enum Brand {
 ${colors.map(([k, hex]) => `  static let ${k} = ${swColor(hex)} // ${hex}`).join('\n')}
   static let radius: CGFloat = ${radius}
   static let touchMin: CGFloat = ${touchMin}
+  static let stroke: CGFloat = ${stroke}
 ${spaces.map(([k, n]) => `  static let space${cap(k)}: CGFloat = ${n}`).join('\n')}
 ${motions.map(([k, ms]) => `  static let ${k}Seconds: Double = ${ms / 1000}`).join('\n')}
   /// Translucent accent discs, outermost first. Each breathes between its exhaled and inhaled values.
@@ -97,6 +99,7 @@ object Brand {
 ${colors.map(([k, hex]) => `    val ${k} = Color(0xFF${hex.slice(1).toUpperCase()})`).join('\n')}
     const val radiusDp = ${radius}
     const val touchMinDp = ${touchMin}
+    const val strokeDp = ${stroke}
 ${spaces.map(([k, n]) => `    const val space${cap(k)}Dp = ${n}`).join('\n')}
 ${motions.map(([k, ms]) => `    const val ${k}Ms = ${ms}`).join('\n')}
 

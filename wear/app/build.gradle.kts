@@ -1,0 +1,52 @@
+plugins {
+    id("com.android.application")
+    // Both match the Kotlin that Android Gradle Plugin 9.2.1 brings (see `./gradlew buildEnvironment`).
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.10"
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.2.10"
+}
+
+android {
+    namespace = "com.freiolabs.knowme.wear"
+    // Compose 1.13 needs the 37.1 APIs. targetSdk stays where the phone app is.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    defaultConfig {
+        // The same id as the phone app, so Play lists them as one app and the Data Layer pairs them.
+        applicationId = "com.freiolabs.knowme"
+        minSdk = 30
+        targetSdk = 36
+        // Starts at 100000 so a watch build number never meets a phone build number.
+        versionCode = 100001
+        versionName = "0.1.0"
+    }
+    buildFeatures { compose = true }
+    testOptions {
+        unitTests {
+            // The walk runs the real activity on the JVM, so it needs the manifest and resources.
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("roborazzi.test.record", "true")
+                it.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.wear.compose:compose-foundation:1.7.2")
+    implementation("androidx.wear.compose:compose-material3:1.7.2")
+    implementation("androidx.wear.compose:compose-navigation:1.7.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.81.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.81.0")
+}

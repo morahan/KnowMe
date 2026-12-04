@@ -86,7 +86,7 @@ struct Chip: View {
         .padding(.horizontal, Brand.spaceSm)
         .frame(maxWidth: .infinity, minHeight: Brand.touchMin)
         .background(selected ? Brand.accent : Brand.surface, in: RoundedRectangle(cornerRadius: Brand.radius))
-        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(selected ? Brand.accent : Brand.border))
+        .overlay(RoundedRectangle(cornerRadius: Brand.radius).strokeBorder(selected ? Brand.accent : Brand.border, lineWidth: Brand.stroke))
     }
     .buttonStyle(.plain)
     .accessibilityAddTraits(selected ? .isSelected : [])
@@ -153,7 +153,7 @@ struct IntensityControl: View {
       Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(Brand.text)
         .frame(width: Brand.touchMin, height: Brand.touchMin)
         .background(Brand.surface, in: Circle())
-        .overlay(Circle().strokeBorder(Brand.border))
+        .overlay(Circle().strokeBorder(Brand.border, lineWidth: Brand.stroke))
     }
     .buttonStyle(.plain)
   }

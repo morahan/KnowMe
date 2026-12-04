@@ -14,6 +14,7 @@ object Brand {
     val calm = Color(0xFF7FB3A6)
     const val radiusDp = 16
     const val touchMinDp = 48
+    const val strokeDp = 1
     const val spaceXsDp = 4
     const val spaceSmDp = 8
     const val spaceMdDp = 16
