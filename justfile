@@ -62,9 +62,26 @@ watch-walk device="Apple Watch Series 12 (42mm)":
     rm -rf "$out" && mkdir -p "$out"
     xcrun simctl bootstatus "{{device}}" -b >/dev/null
     xcrun simctl uninstall "{{device}}" com.freiolabs.knowme.watchkitapp || true
+    # Standalone means no phone app on the paired phone either, or the watch asks to link.
+    phone="$(xcrun simctl list pairs -j | python3 -c 'import json,sys; print(next((p["phone"]["udid"] for p in json.load(sys.stdin)["pairs"].values() if p["watch"]["name"] == sys.argv[1]), ""))' "{{device}}")"
+    [ -z "$phone" ] || xcrun simctl uninstall "$phone" com.freiolabs.knowme 2>/dev/null || true
     TEST_RUNNER_SHOTS_DIR="$out" xcodebuild test -project ios/KnowMe.xcodeproj -scheme KnowMeWatchUITests \
         -destination "platform=watchOS Simulator,name={{device}}" -derivedDataPath dist/watch-walk/build \
+        -only-testing:KnowMeWatchUITests/WatchWalk \
         | grep -E "WATCH-WALK|error:|Test Case|TEST|BUILD"
+
+# Wear OS app: its logic against the shared fixtures, and a walk of the real app on the JVM.
+# Screenshots land in dist/wear-walk/<device>.
+wear-test:
+    cd wear && JAVA_HOME="$(/usr/libexec/java_home -v 17)" ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}" ./gradlew :app:testDebugUnitTest
+
+# Unsigned Wear OS release bundle
+wear-build:
+    cd wear && JAVA_HOME="$(/usr/libexec/java_home -v 17)" ANDROID_HOME="${ANDROID_HOME:-$HOME/Library/Android/sdk}" ./gradlew :app:bundleRelease
+
+# Live walk of the Apple link on a paired iPhone and Apple Watch simulator. Needs `just prebuild` first.
+watch-link-walk:
+    scripts/watch-link-walk.sh
 
 # Confirm version and build, clean build, then ship to both stores
 deploy: (release-confirm "both Android and iOS") cb check android-keystore _ship-ios release-bump _ship-android

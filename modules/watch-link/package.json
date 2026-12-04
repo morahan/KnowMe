@@ -1,0 +1,9 @@
+{
+  "name": "watch-link",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The native half of KnowMe's link between a phone and its watch",
+  "license": "UNLICENSED",
+  "author": "Freio Labs",
+  "homepage": "https://knowmejournal.com"
+}

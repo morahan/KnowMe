@@ -48,7 +48,7 @@ final class FixtureTests: XCTestCase {
       feelingTags: copy.feelingTags, helperTags: copy.helperTags)
     let dir = Self.shared.appendingPathComponent("fixtures")
     let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("watch-") && $0.hasSuffix(".json") }.sorted()
-    XCTAssertGreaterThanOrEqual(files.count, 10)
+    XCTAssertGreaterThanOrEqual(files.count, 11)
 
     for file in files {
       let data = try Data(contentsOf: dir.appendingPathComponent(file))

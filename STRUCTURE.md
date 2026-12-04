@@ -51,14 +51,20 @@ knowme/
 │   └── lib/             ← tiny pure helpers (dates, ids, stats math)
 │       └── watch/        the watch link contract, and the reference logic both watch apps follow
 │
-├── scripts/             ← release-version.sh: deploy's version/build prompt and bump; gen-watch-shared.mjs: watch brand and copy; add-watch-uitests.rb: adds the watch UI test target to the generated ios/ project
+├── scripts/             ← release-version.sh: deploy's version/build prompt and bump; gen-watch-shared.mjs: watch brand and copy; add-watch-uitests.rb: adds the watch and phone UI test targets to the generated ios/ project; watch-link-walk.sh: the live walk of the Apple link
 ├── plugins/             ← Expo config plugins (android/ and ios/ are generated; edit here, never there)
 ├── modules/watch-link/  ← local Expo module: the native half of the watch link (Swift, Kotlin)
 ├── targets/watch/       ← Apple Watch app (SwiftUI). `Generated/` is written by a script; never edit it
-│   └── Core/             its logic and store: plain Swift, no SwiftUI, so it also builds on the Mac
+│   ├── Core/             its logic and store: plain Swift, no SwiftUI, so it also builds on the Mac
+│   └── Link/             the Link question and the watch's end of the link
 ├── targets/watch-tests/ ← Swift tests for `Core/`, run by `just watch-test` (targets/Package.swift)
-├── targets/watch-uitests/ ← the live walk on a watch simulator, run by `just watch-walk`
+├── targets/watch-uitests/ ← the live walks on a watch simulator: WatchWalk (`just watch-walk`) and the watch's steps of `just watch-link-walk`
+├── targets/phone-uitests/ ← the phone's steps of `just watch-link-walk`, and the launch-time measure
 ├── wear/                ← Wear OS app (Kotlin, Compose), its own Gradle project
+│   └── app/src/main/java/com/freiolabs/knowme/wear/
+│       ├── core/         its logic and store: plain Kotlin, no Android, the mirror of targets/watch/Core
+│       ├── ui/           one file per screen, and Components.kt for the shared pieces
+│       └── generated/    written by a script; never edit it
 ├── watch-shared/        ← what both watch apps share: copy.json and the test fixtures
 │
 ├── proxy/               ← Vercel serverless function for Llama

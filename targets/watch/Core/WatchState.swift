@@ -10,6 +10,8 @@ struct WatchState: Codable, Equatable {
   var outbox: [WatchChange] = []
   /// The last PhoneDoc applied. Nil until the first one arrives.
   var phone: PhoneDoc?
+  /// The phone install this watch agreed to share with. Nil from each Link tap until that phone first answers.
+  var linkedPhoneId: String?
 
   mutating func pickHabits(_ habits: [LocalHabit]) {
     for habit in habits where !localHabits.contains(where: { $0.habitKind == habit.habitKind }) {
@@ -24,18 +26,24 @@ struct WatchState: Codable, Equatable {
     nextSeq += 1
   }
 
-  mutating func link() { linked = true }
+  /// Each Link is a fresh yes: whichever phone answers next is the one agreed to.
+  mutating func link() {
+    linked = true
+    linkedPhoneId = nil
+  }
+
   mutating func notNow() { linked = false }
 
   /// Takes the phone's copy. Only a linked watch does; a new phone install asks again.
   mutating func apply(_ doc: PhoneDoc) {
     guard linked else { return }
-    if let phone, phone.phoneId != doc.phoneId {
+    if let linkedPhoneId, linkedPhoneId != doc.phoneId {
       linked = false
       return
     }
     let acked = doc.ack?.watchId == watchId ? doc.ack?.seq ?? 0 : 0
     phone = doc
+    linkedPhoneId = doc.phoneId
     outbox.removeAll { $0.seq <= acked }
   }
 

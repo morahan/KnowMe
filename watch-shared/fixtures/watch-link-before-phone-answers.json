@@ -7,7 +7,8 @@
     "nextSeq": 1,
     "localHabits": [],
     "outbox": [],
-    "phone": null
+    "phone": null,
+    "linkedPhoneId": null
   },
   "events": [
     {
@@ -123,7 +124,8 @@
           ]
         }
       ],
-      "phone": null
+      "phone": null,
+      "linkedPhoneId": null
     },
     "watchDoc": {
       "v": 1,

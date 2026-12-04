@@ -170,3 +170,24 @@ One line each: `date | decision | why`
 2026-12-03 | Watch Today numbers and the reasons page are marked privacy-sensitive | watchOS can then blank them on the dimmed always-on screen
 2026-12-03 | `targets/watch/Assets.xcassets/` is ignored by git | the plugin writes it from `assets/icon.png` on every prebuild
 2026-12-03 | PR3 size: signed `.ipa` 17.59 MB, 0.47 MB over the 17.12 MB baseline | inside the plan's 5 MB limit; the watch app is 1.5 MB
+2026-12-03 | Each side of the Apple link keeps one JSON string under the key `doc` in its `WCSession` application context | the system holds the latest one for whichever app opens next, so neither app needs to be running
+2026-12-03 | The watch's context also carries its launch time | WatchConnectivity does not resend a context equal to the last one, so a reinstalled phone app would never hear from the watch
+2026-12-03 | The watch remembers which phone install it agreed to share with (`linkedPhoneId`); a document from another install unlinks it and the Link question comes back | SAFETY.md: link only after consent, and a yes given to one install does not cover the next
+2026-12-03 | The watch asks to link once, as a sheet, when it first sees KnowMe on the phone; after that a row on Today reopens the question | one ask is calm, and the answer stays easy to change
+2026-12-03 | Link and Not now are two chips side by side, the same size | the same rule as Yes and No: neither answer is the favored one
+2026-12-03 | After Not now the watch publishes one last document with `linked: false` and an empty outbox | the phone needs to hear the no to stop publishing
+2026-12-03 | The phone starts its `WCSession` at launch on a background queue | reaching for the watch must not hold up the first screen
+2026-12-03 | Link logs use `os.Logger` at notice level, with sizes and outcomes only | info-level lines are not kept, so "the phone published nothing" could not be checked; contents are never logged
+2026-12-03 | The link walk drives the phone app with an XCUITest target of its own (`targets/phone-uitests`) | one runner for both devices, and the Device panel driver was down
+2026-12-03 | `just watch-walk` removes the phone app from the paired simulator and runs only `WatchWalk` | standalone means no phone app, or the watch asks to link mid-walk
+2026-12-03 | The Wear OS app compiles against Android 37.1 and targets 36 | Compose 1.13 needs the 37.1 APIs; the target stays with the phone app
+2026-12-03 | Wear Kotlin and serialization plugins are pinned to 2.2.10 | the version Android Gradle Plugin 9.2.1 brings; a different one fails the build
+2026-12-03 | The Wear UI is walked on the JVM with Robolectric and Roborazzi, on Android 15 | no emulator boots on this Mac, and Robolectric needs Java 21 for Android 16; the walk is real code and real layout, but not a watch
+2026-12-03 | Wear pages are plain scrolling columns with our own chips and buttons, not Material list items | the brand rules (one accent, outline chips, 48 dp targets) stay exactly as on the Apple Watch
+2026-12-03 | Wear pages do not save their scroll position | coming back to Today starts at the top, under the clock; a restored position left the clock drawn over the number
+2026-12-03 | The Wear breath is paced by the clock, not by the animation | with animations off the animation ends at once, and the wrist taps came every frame
+2026-12-03 | The Wear screen stays on while the breath is showing | a breath you cannot see is not a breath; it returns to the usual timeout when the page closes
+2026-12-03 | Wear Get support opens the dialer or messages, and says "This watch can't place calls" under the row when nothing can | Android reports the failure, so the notice is honest there; the digits show either way
+2026-12-03 | The Wear app turns `allowBackup` off | PRODUCT.md: on your own devices; a cloud backup would be a copy elsewhere
+2026-12-03 | The Wear icon is the phone's adaptive icon on the phone's background color | one app, one face
+2026-12-03 | The brand's outline width is generated for both watch apps (`Brand.stroke`) | no hard-coded values, and the two watches cannot drift

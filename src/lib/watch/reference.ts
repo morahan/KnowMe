@@ -18,6 +18,8 @@ export type WatchState = {
   outbox: WatchChange[];
   /** The last PhoneDoc applied. Null until the first one arrives. */
   phone: PhoneDoc | null;
+  /** The phone install this watch agreed to share with. Null from each Link tap until that phone first answers. */
+  linkedPhoneId: string | null;
 };
 
 export type NewWatchMoment = Omit<WatchMomentChange, 'seq' | 'kind'>;
@@ -30,7 +32,7 @@ export type WatchEvent =
   | { type: 'phoneDoc'; doc: PhoneDoc };
 
 export const emptyWatchState = (watchId: string): WatchState => ({
-  watchId, linked: false, nextSeq: 1, localHabits: [], outbox: [], phone: null,
+  watchId, linked: false, nextSeq: 1, localHabits: [], outbox: [], phone: null, linkedPhoneId: null,
 });
 
 export function reduce(state: WatchState, event: WatchEvent): WatchState {
@@ -52,16 +54,22 @@ export function reduce(state: WatchState, event: WatchEvent): WatchState {
         outbox: [...state.outbox, { seq: state.nextSeq, kind: 'moment', ...event.moment }],
       };
     case 'link':
-      return { ...state, linked: true };
+      // Each Link is a fresh yes: whichever phone answers next is the one agreed to.
+      return { ...state, linked: true, linkedPhoneId: null };
     case 'notNow':
       return { ...state, linked: false };
     case 'phoneDoc': {
       // Only a linked watch takes the phone's copy. A new phone install asks again.
       if (!state.linked) return state;
-      if (state.phone && state.phone.phoneId !== event.doc.phoneId) return { ...state, linked: false };
+      if (state.linkedPhoneId !== null && state.linkedPhoneId !== event.doc.phoneId) return { ...state, linked: false };
       const ack = event.doc.ack;
       const acked = ack && ack.watchId === state.watchId ? ack.seq : 0;
-      return { ...state, phone: event.doc, outbox: state.outbox.filter((c) => c.seq > acked) };
+      return {
+        ...state,
+        phone: event.doc,
+        linkedPhoneId: event.doc.phoneId,
+        outbox: state.outbox.filter((c) => c.seq > acked),
+      };
     }
   }
 }

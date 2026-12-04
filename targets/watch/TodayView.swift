@@ -23,6 +23,10 @@ struct TodayView: View {
         ? Copy.todayEmpty
         : "\(screen.today.count) \(screen.today.count == 1 ? Copy.momentToday : Copy.momentsToday)")
       Quiet(text: Copy.moreOnPhone)
+      if model.phoneHasApp || model.linked {
+        Button { model.askingToLink = true } label: { QuietLabel(text: model.linked ? Copy.linked : Copy.linkOffer) }
+          .buttonStyle(.plain)
+      }
       NavigationLink(value: Route.support) { QuietLabel(text: Copy.supportTitle) }.buttonStyle(.plain)
     }
     .navigationTitle(Copy.todayTitle)

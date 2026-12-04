@@ -145,7 +145,8 @@
         "music",
         "call mum"
       ]
-    }
+    },
+    "linkedPhoneId": "phone-1111"
   },
   "events": [
     {
@@ -325,7 +326,8 @@
           "music",
           "call mum"
         ]
-      }
+      },
+      "linkedPhoneId": "phone-1111"
     },
     "watchDoc": {
       "v": 1,

@@ -43,6 +43,23 @@ just watch-walk   # the real app on a watch simulator, from a fresh install; scr
 
 `just watch-walk` needs `just prebuild` first. Pass a simulator name to walk another size: `just watch-walk "Apple Watch Ultra 4 (49mm)"`.
 
+The link between the Apple Watch app and the phone app has its own walk:
+
+```sh
+just watch-link-walk   # both real apps on a paired iPhone and Apple Watch simulator; screenshots in dist/watch-link-walk/
+```
+
+It needs `just prebuild` first. It installs both apps fresh on the paired "iPhone Air" and "Apple Watch Series 12 (42mm)" simulators. It checks that nothing passes before Link, that both sides hold the same moments after it, and that a reinstalled phone app makes the watch ask again. Set `PHONE_SIM` and `WATCH_SIM` to use another pair.
+
+The Wear OS app is its own Gradle project and needs Java 17:
+
+```sh
+just wear-test    # its logic against watch-shared/fixtures, and a walk of the real app on the JVM; screenshots in dist/wear-walk/
+just wear-build   # an unsigned release bundle in wear/app/build/outputs/bundle/release/
+```
+
+The walk runs under Robolectric, not on a watch. It proves the screens, the flows, and the tap targets. Haptics, the crown, and swipe-to-dismiss need a real watch.
+
 `yarn test` fails while the generated files are stale. After a deliberate change to `src/lib/watch/reference.ts`, rewrite the expected half of the fixtures with `UPDATE_WATCH_FIXTURES=1 yarn test src/lib/watch/reference`, and read the diff.
 
 ## Ship to the stores

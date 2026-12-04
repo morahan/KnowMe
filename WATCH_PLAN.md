@@ -136,7 +136,7 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 - [x] The Me privacy line now says "stays on this phone, or on a watch you link to it". It is the one visible change.
 - [x] Unit: 373 tests pass. Reading the same `WatchDoc` twice plans no save. A watch used alone and then linked ends with nothing pending and the same data on both sides, run through the phone logic and the watch reference together.
 - [ ] Live: iPhone simulator and Android emulator with no watch. Walk Setup, Log, Today, I'm in it, Patterns, Me. Pass: no screen differs from `main` except the Me privacy line. Not run 2026-12-03: the Device panel driver failed and no Android emulator boots (see `TODO.md`).
-- [ ] Perf: iOS cold start to first frame, probed with the launch signpost in Instruments over 5 runs. Fails if the median rises more than 50 ms over `main`. Moved to PR4, where the native module first runs at launch.
+- [x] Perf: iOS cold start. Moved to PR4, where the native module first runs at launch. See the launch line there.
 
 ### PR3. Apple Watch app, standalone
 
@@ -151,21 +151,25 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ### PR4. Apple link
 
-- [ ] Depends on: PR2, PR3. Review-gated.
-- [ ] Files: `modules/watch-link/ios/`, `targets/watch/Link/`.
-- [ ] Change: `WCSession` on both sides, activated at launch in native code. The watch shows the Link screen when `isCompanionAppInstalled` is true. The phone publishes a `PhoneDoc` only after it reads `linked: true`.
-- [ ] Unit: Swift tests decode every PR1 fixture and produce byte-equal JSON to the TypeScript side.
-- [ ] Live, on two paired devices or paired simulators: (1) a watch with 3 moments links to a phone with 5, and both show 8. (2) Log on the phone with the watch app closed, open the watch, and the moment is there. (3) Log on the watch with the phone app closed, open the phone, and the moment is there once. (4) Tap **Not now**, and the phone's `PhoneDoc` stays unpublished. (5) Delete and reinstall the phone app, and the watch offers Link again.
-- [ ] Perf: time from opening the watch app to showing a moment logged on the phone. Fails above 5 seconds with both devices awake.
+- [x] Depends on: PR2, PR3. Review-gated. Built 2026-12-03, waiting for your review.
+- [x] Files: `modules/watch-link/` (the package and `ios/`), `targets/watch/Link/`, `targets/watch/AppModel.swift`, `targets/watch/TodayView.swift`, `targets/watch-uitests/LinkWalk.swift`, `targets/phone-uitests/`, `scripts/watch-link-walk.sh`, `scripts/add-watch-uitests.rb`, `src/lib/watch/reference.ts`, `watch-shared/fixtures/`, `justfile`.
+- [x] Change: `WCSession` on both sides, started at launch in native code, off the main thread on the phone. Each side keeps one JSON document as its application context. The watch asks to link once, when `isCompanionAppInstalled` turns true, and Today keeps a row to change the answer. The phone publishes a `PhoneDoc` only after it reads `linked: true`.
+- [x] Change the first plan missed: the watch remembers which phone install it said yes to (`linkedPhoneId`). A document from another install unlinks the watch and brings the question back. Without it a reinstalled phone app would have been linked with no question. One new fixture covers the relink.
+- [x] Unit: Swift runs all eleven watch fixtures and compares the result to the TypeScript side as parsed JSON, not bytes, because Swift leaves out keys that are null. Jest checks the Swift module's name, functions, and event against what the phone code calls.
+- [x] Live: `just watch-link-walk` drives both real apps on the paired iPhone Air and Apple Watch Series 12 (42mm) simulators, from fresh installs. Passed 2026-12-03. (1) A watch with 3 moments links to a phone with 5: both hold 8, under one habit. (2) Log on the phone with the watch app closed, open the watch, and it shows 9. (3) Log on the watch with the phone app closed, open the phone, and it has 10, and still 10 after opening it again. (4) After **Not now** the phone stays at 5, its log shows no published document, and the watch holds no phone data. (5) After the phone app is deleted and installed again, the watch asks again, and linking again leaves the phone with the watch's unconfirmed moment once.
+- [x] Live, size: a phone with 321 moments and a watch with 205 waiting changes link. The phone ends with 526 moments, the watch's outbox drains in two batches, the watch keeps the newest 300, and no publish fails. The largest documents were 58.6 KB from the phone and 57.6 KB from the watch.
+- [ ] Perf, partly proven: time from opening the watch app to showing a moment logged on the phone. In the simulator the new data is on screen about 1 second after Today appears. Counted from the test's launch call it is 5 to 7 seconds, most of which is the test runner starting the app. The 5 second limit needs a real pair and a stopwatch.
+- [ ] Perf, not resolved: iOS cold start with and without the link. 15 launches of each Release build, interleaved, on the iPhone Air simulator: median 2.02 seconds without the link and 1.96 seconds with it. The sets vary by 3 to 14 percent, and single pairs differ by up to 0.3 seconds either way, because this Mac's load average was above 40 from other work. That cannot show a 50 ms rise or rule one out. The phone now starts its session off the main thread, so nothing in the link waits in front of the first screen. Measure again on a quiet machine (see `TODO.md`).
 
 ### PR5. Wear OS app, standalone
 
-- [ ] Depends on: PR1. Review-gated.
-- [ ] Files: `wear/`, `justfile`.
-- [ ] Change: the same five screens in Compose for Wear OS. `minSdk` 30, `targetSdk` 36, `com.google.android.wearable.standalone` set to `true`. A `versionCode` range that starts at 100000, so it never meets a phone build number.
-- [ ] Unit: JUnit for days-since, top helpers, and the store, against the PR1 fixtures.
-- [ ] Live: your Wear OS watch and a round emulator at small and large font scale, with the phone app not installed. Same script and pass rules as PR3, with 48 dp tap targets and swipe-to-dismiss on every screen.
-- [ ] Perf: cold start on your watch from `adb shell am start -W`, 5 runs. Fails if the median is above 1.5 seconds.
+- [x] Depends on: PR1. Review-gated. Built 2026-12-03, waiting for your review.
+- [x] Files: `wear/`, `justfile`, `scripts/gen-watch-shared.mjs`.
+- [x] Change: the same five screens in Compose for Wear OS, over one file on the watch. `minSdk` 30, `targetSdk` 36, `com.google.android.wearable.standalone` set to `true`, `allowBackup` off, and one permission (`VIBRATE`, for the breath). A `versionCode` range that starts at 100000, so it never meets a phone build number. The release bundle is 3.1 MB unsigned.
+- [x] Unit: `just wear-test`. 7 JUnit tests run the Kotlin logic against all eleven PR1 fixtures (days since, top helpers, link rules), plus batching, the timestamp format, the time zone, and the store.
+- [x] Walk on the JVM: the same `just wear-test` runs the real activity under Robolectric, from a fresh install, at 227 dp and 192 dp round screens, at standard text and at 1.3 times (Wear OS stops at 1.24). Passed 2026-12-03. Checked: Setup with Done off until a pick, Today, Log by both paths, the number stopping at 10, Yes and No the same size, I'm in it through what helped, the breath turning at 4 and 6 seconds, a session that survives the app being closed, the closing question, Get support with all five rows and the notice when a watch cannot call, three moments still there after a relaunch, and every tap target at least 48 dp. Screenshots are in `dist/wear-walk/`.
+- [ ] Live, not proven: your Wear OS watch or a round emulator. A JVM walk cannot show haptics, the crown, swipe-to-dismiss, the breath with the wrist down, or a real call. No emulator boots on this Mac (see `TODO.md`).
+- [ ] Perf, not proven: cold start on your watch from `adb shell am start -W`, 5 runs. Fails if the median is above 1.5 seconds.
 
 ### PR6. Wear OS link
 

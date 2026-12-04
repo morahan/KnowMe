@@ -15,12 +15,20 @@ final class AppModel: ObservableObject {
   static let startIntensity = 5
 
   private static let sessionKey = "inItSession"
+  private static let askedKey = "linkAsked"
   private static let defaults = ScreenDefaults(
     presetLabels: Copy.presetLabels, presetQuestions: Copy.presetQuestions,
     feelingTags: Copy.feelingTags, helperTags: Copy.helperTags)
 
   @Published private(set) var screen: WatchScreenData
   @Published private(set) var session: InItSession?
+  /// The person tapped Link, and has not tapped Not now since.
+  @Published private(set) var linked: Bool
+  /// KnowMe is on the paired phone, so linking is possible.
+  @Published private(set) var phoneHasApp = false
+  /// The Link question is on screen.
+  @Published var askingToLink = false
+  private let phone = PhoneLink()
   private var state: WatchState
   private var unsaved = false
   private let store: WatchStore
@@ -29,11 +37,15 @@ final class AppModel: ObservableObject {
     self.store = store
     let state = store.load()
     self.state = state
+    linked = state.linked
     screen = WatchScreenData(state: state, now: Date(), defaults: Self.defaults)
     if let data = UserDefaults.standard.data(forKey: Self.sessionKey),
        let saved = try? JSONDecoder().decode(InItSession.self, from: data), saved.endsAt > Date() {
       session = saved
     }
+    phone.onPhoneApp = { [weak self] installed in self?.phoneApp(installed) }
+    phone.onPhoneDoc = { [weak self] doc in self?.receive(doc) }
+    phone.start()
   }
 
   func refresh() {
@@ -51,10 +63,57 @@ final class AppModel: ObservableObject {
   }
 
   private func change(_ body: (inout WatchState) -> Void) {
+    let wasLinked = state.linked
     body(&state)
     unsaved = true
     persist()
     refresh()
+    linked = state.linked
+    // Nothing is sent before Link. After Not now, one last document tells the phone to stop.
+    if state.linked || wasLinked { phone.publish(state.watchDoc) }
+  }
+
+  // MARK: The link
+
+  private var asked: Bool {
+    get { UserDefaults.standard.bool(forKey: Self.askedKey) }
+    set { UserDefaults.standard.set(newValue, forKey: Self.askedKey) }
+  }
+
+  private func phoneApp(_ installed: Bool) {
+    phoneHasApp = installed
+    // Ask once. After that the row on Today is the way back.
+    if installed, !state.linked, !asked { askingToLink = true }
+    if state.linked { phone.publish(state.watchDoc) }
+  }
+
+  private func receive(_ doc: PhoneDoc) {
+    guard state.linked, doc != state.phone else { return }
+    change { $0.apply(doc) }
+    // A different phone install: the old yes does not cover it. Ask again, and keep asking
+    // on later launches until the person answers.
+    if !state.linked {
+      asked = false
+      askingToLink = true
+    }
+  }
+
+  func link() {
+    asked = true
+    askingToLink = false
+    change { $0.link() }
+    if let waiting = phone.latest { receive(waiting) }
+  }
+
+  func notNow() {
+    asked = true
+    askingToLink = false
+    if state.linked { change { $0.notNow() } }
+  }
+
+  /// The Link question was closed without an answer. Nothing changes.
+  func closedLinkQuestion() {
+    asked = true
   }
 
   private static func newId() -> String { UUID().uuidString.lowercased() }

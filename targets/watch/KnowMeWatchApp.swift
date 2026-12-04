@@ -38,6 +38,9 @@ struct RootView: View {
       }
     }
     .tint(Brand.accent)
+    .sheet(isPresented: $model.askingToLink, onDismiss: model.closedLinkQuestion) {
+      LinkView().environmentObject(model)
+    }
     // A session cut short by the system picks up where its clock says it is.
     .onAppear { if model.session != nil { path = [.inIt] } }
   }
