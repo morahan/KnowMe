@@ -111,10 +111,11 @@ PR2, PR3, and PR5 are independent after PR1. PR3, PR4, PR5, and PR6 change what 
 
 Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
-- [ ] Spike A, watch target on Expo SDK 58. Add an empty watch target with `@bacons/apple-targets`. Run `just prebuild`, then archive. Pass: the archive holds `KnowMe.app/Watch/*.app`, both `CFBundleVersion` values match, the watch `Info.plist` has `WKRunsIndependentlyOfCompanionApp`, and `xcrun altool --validate-app` accepts the export. Fail after 2 hours: write a 100-line plugin on `withXcodeProject` and rerun the same checks.
-- [ ] Spike B, Apple link in simulators. Two bare apps on the paired iPhone and Watch simulators. Pass: a dictionary sent with `updateApplicationContext` from each side appears in the other side's `receivedApplicationContext`. Fail: Apple sync cannot be proven on this machine. See "What stays unproven".
-- [ ] Spike C, Wear OS link. An empty `wear/` project and the Expo debug build share one debug keystore. Pass: a `DataItem` written on your watch appears on the phone, and the reverse.
-- [ ] Measure baselines on `main` for the perf boxes below: iOS cold start to first frame, `.ipa` size, `.aab` size.
+- [x] Spike A, watch target on Expo SDK 58. Passed 2026-12-03 with `@bacons/apple-targets` 5.0.0. Add an empty watch target with `@bacons/apple-targets`. Run `just prebuild`, then archive. Pass: the archive holds `KnowMe.app/Watch/*.app`, both `CFBundleVersion` values match, the watch `Info.plist` has `WKRunsIndependentlyOfCompanionApp`, and `xcrun altool --validate-app` accepts the export. Fail after 2 hours: write a 100-line plugin on `withXcodeProject` and rerun the same checks.
+- [x] Spike B, Apple link in simulators. Passed 2026-12-03, both directions. Two bare apps on the paired iPhone and Watch simulators. Pass: a dictionary sent with `updateApplicationContext` from each side appears in the other side's `receivedApplicationContext`. Fail: Apple sync cannot be proven on this machine. See "What stays unproven".
+- [ ] Spike C, Wear OS link. Blocked 2026-12-03, see `TODO.md`. Both spike apps build with one package and one signature. An empty `wear/` project and the Expo debug build share one debug keystore. Pass: a `DataItem` written on your watch appears on the phone, and the reverse.
+- [x] Size baselines: `.ipa` 17.12 MB, `.aab` 59.93 MB, from the last shipped builds.
+- [ ] iOS cold start baseline. Measured at the start of PR2, on a Release simulator build of `main`.
 
 ### PR1. Contract, generated constants, and docs
 
@@ -189,9 +190,8 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ## What stays unproven
 
-- **Apple sync on real hardware.** You have no Apple Watch. If Spike B passes, PR4 is proven on simulators only. If Spike B fails, PR4 cannot merge without a borrowed iPhone and Apple Watch or a TestFlight tester who runs the five scenarios. The fallback is to ship the Apple Watch app standalone in 0.1.0 and add the link in the next version.
+- **Apple sync on real hardware.** You have no Apple Watch. Spike B passed, so PR4 is proven on paired simulators only.
 - **Wrist taps on Apple Watch.** Simulators do not play haptics.
-- **`@bacons/apple-targets` on SDK 58.** Spike A decides.
 - **Apple's relay path.** Whether Apple's watch link passes through Apple servers is unverified, so the privacy copy assumes it can.
 - **Review outcome.** Both stores review the watch apps against rules the phone apps never met.
 

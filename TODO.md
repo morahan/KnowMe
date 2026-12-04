@@ -1,5 +1,10 @@
 # TODO.md
 
+## Watch apps (WATCH_PLAN.md)
+- [ ] Spike C, the Wear OS link, is not run. No new Android emulator boots on this Mac (even `knowme_pixel` dies with SIGSEGV, from the shell and from the Device panel) while `Pixel_7_API_36` and `WF_Pixel_Fold_API_36` from other work keep running. Emulator pairing also needs a Google sign-in on a Play Store phone image, because the pairing app only comes from Play. Run it on the real watch and phone over `adb`, or on emulators after a restart and a sign-in. The spike apps are on branch `spike/watch-pr0` under `spikes/wear-link/` (2026-12-03).
+- [ ] App Store Connect reports version 0.0.3 as approved, but `app.json` on `main` says 0.0.2 build 8. Find out what shipped 0.0.3 and bring `app.json` in line before the next upload (2026-12-03).
+- [ ] The Wear OS system image `android-36;android-wear-signed` and the phone image `android-36;google_apis_playstore` are downloaded. AVD `knowme_wear` exists (2026-12-03).
+
 ## Verify on a real device / account
 - [ ] Set a monthly spend cap / prepaid limit on the DeepInfra account; the one-letter-a-day limit is app-side only and a script can call the proxy directly (2026-11-04).
 - [ ] First real `just deploy-ios`: signed archive and upload were not run by the agent (they create certs/profiles in the Freio Labs account); the unsigned Release archive passes (2026-11-04).
