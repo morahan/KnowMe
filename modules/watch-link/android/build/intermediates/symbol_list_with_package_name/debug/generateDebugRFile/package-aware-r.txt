@@ -1,2 +1,0 @@
-com.freiolabs.knowme.watchlink
-array android_wear_capabilities
