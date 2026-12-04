@@ -8,11 +8,11 @@ import { CONTEXTS, FEELINGS, HELPERS } from '@/db/schema';
 import type { Habit } from '@/db/schema';
 import { copy as inIt } from '@/features/in-it/copy';
 import { copy as log } from '@/features/log-moment/copy';
-import { defaultTags } from '@/features/log-moment/logic';
 import { copy as safety } from '@/features/safety/copy';
 import { copy as setup } from '@/features/setup/copy';
 import { copy as today } from '@/features/today/copy';
 import { PRESET_HABITS } from '@/lib/habits';
+import { defaultTags } from '@/lib/tags';
 
 const s = watchCopy.strings;
 

@@ -45,7 +45,7 @@ export const copy = {
   howItWorks: 'How KnowMe works',
   privacyTitle: 'Privacy',
   privacyBody:
-    'Everything you log stays on this phone. Only when you tap Reflect does a short summary leave it, without your notes unless you include them.',
+    'Everything you log stays on this phone, or on a watch you link to it. Only when you tap Reflect does a short summary leave, without your notes unless you include them.',
   privacyPolicy: 'Privacy policy',
   terms: 'Terms of use',
 } as const;

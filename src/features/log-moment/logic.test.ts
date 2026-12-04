@@ -1,8 +1,9 @@
 import { FEELINGS, HELPERS } from '@/db/schema';
+import { MAX_TAG_CHARS, defaultTags, normalizeTag, parseStoredTags } from '@/lib/tags';
 import {
-  CUSTOM_INPUT_MAX_CHARS, FEELING_INPUT_MAX_CHARS, HELPER_INPUT_MAX_CHARS, MAX_CUSTOM_TAGS, MAX_TAG_CHARS,
-  addCustomTag, canAddCustomTag, customTags, defaultTags, emptyDraft, isLongCustomText, isReady, normalizeTag,
-  parseStoredTags, quickTagDraft, removeTag, renameTag, resolveCustomTag, toNewMoment,
+  CUSTOM_INPUT_MAX_CHARS, FEELING_INPUT_MAX_CHARS, HELPER_INPUT_MAX_CHARS, MAX_CUSTOM_TAGS,
+  addCustomTag, canAddCustomTag, customTags, emptyDraft, isLongCustomText, isReady,
+  quickTagDraft, removeTag, renameTag, resolveCustomTag, toNewMoment,
 } from './logic';
 
 describe('log draft', () => {

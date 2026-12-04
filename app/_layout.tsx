@@ -4,12 +4,14 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { migrate } from '@/db/client';
 import { SafetyProvider } from '@/features/safety';
+import { useWatchLink } from '@/features/watch-link';
 import { useTheme } from '@/theme';
 
 migrate();
 
 export default function RootLayout() {
   const { colors, scheme } = useTheme();
+  useWatchLink();
   return (
     <SafeAreaProvider>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />

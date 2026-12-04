@@ -1,6 +1,10 @@
 # TODO.md
 
 ## Watch apps (WATCH_PLAN.md)
+- [ ] PR2 live walk of the phone app is not done. The Device panel driver answered "Remote daemon RPC protocol is incompatible" (daemon 0.21.36 running, 0.21.41 required), and restarting it would cut off other sessions. Walk Setup, Log, Today, I'm in it, Patterns, and Me on iOS and Android once it works, and confirm a moment still saves with the database change listener on (2026-12-03).
+- [ ] iOS cold start before and after the watch link, 5 runs each on a Release build. Do it in PR4 when `modules/watch-link` first runs at launch (2026-12-03).
+- [ ] Onboarding still says "Everything stays on this phone. No account." It is true until a person links a watch, which is their own choice. Revisit the line, and the store screenshot that shows it, when the watch apps ship (2026-12-03).
+- [ ] A new phone install starts from its own data plus what the watch had not yet confirmed. Restoring a phone from a linked watch is not built (2026-12-03).
 - [ ] Spike C, the Wear OS link, is not run. No new Android emulator boots on this Mac (even `knowme_pixel` dies with SIGSEGV, from the shell and from the Device panel) while `Pixel_7_API_36` and `WF_Pixel_Fold_API_36` from other work keep running. Emulator pairing also needs a Google sign-in on a Play Store phone image, because the pairing app only comes from Play. Run it on the real watch and phone over `adb`, or on emulators after a restart and a sign-in. The spike apps are on branch `spike/watch-pr0` under `spikes/wear-link/` (2026-12-03).
 - [ ] App Store Connect reports version 0.0.3 as approved, but `app.json` on `main` says 0.0.2 build 8. Find out what shipped 0.0.3 and bring `app.json` in line before the next upload (2026-12-03).
 - [ ] The Wear OS system image `android-36;android-wear-signed` and the phone image `android-36;google_apis_playstore` are downloaded. AVD `knowme_wear` exists (2026-12-03).

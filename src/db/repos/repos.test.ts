@@ -42,6 +42,17 @@ const fakeDb = {
       });
     } else if (s.startsWith('DELETE FROM moments WHERE is_demo')) {
       tables.moments = tables.moments!.filter((r) => r.is_demo !== 1);
+    } else if (s.startsWith('INSERT OR IGNORE INTO habits')) {
+      if (!tables.habits!.some((r) => r.id === args[0])) {
+        tables.habits!.push({ id: args[0], name: args[1], kind: args[2], question: args[3], created_at: args[4] });
+      }
+    } else if (s.startsWith('INSERT OR IGNORE INTO moments')) {
+      if (!tables.moments!.some((r) => r.id === args[0])) {
+        tables.moments!.push({
+          id: args[0], habit_id: args[1], created_at: args[2], intensity: args[3], context: args[4],
+          feelings: args[5], outcome: args[6], helpers: args[7], note: args[8], is_demo: args[9],
+        });
+      }
     } else if (s.startsWith('INSERT OR REPLACE INTO settings')) {
       tables.settings = tables.settings!.filter((r) => r.key !== args[0]);
       tables.settings.push({ key: args[0], value: args[1] });
@@ -67,6 +78,17 @@ const fakeDb = {
         (a.habit_id === null ? 0 : 1) - (b.habit_id === null ? 0 : 1)
         || String(a.habit_id ?? '').localeCompare(String(b.habit_id ?? ''))
         || (a.sort_order as number) - (b.sort_order as number)) as T[];
+    }
+    if (s.startsWith('SELECT habit_id, MAX(created_at) AS at FROM moments')) {
+      const latest: Record<string, string> = {};
+      for (const r of tables.moments!.filter((m) => m.outcome === 'used')) {
+        const id = r.habit_id as string;
+        if ((r.created_at as string) > (latest[id] ?? '')) latest[id] = r.created_at as string;
+      }
+      return Object.entries(latest).map(([habit_id, at]) => ({ habit_id, at })) as T[];
+    }
+    if (s.startsWith('SELECT * FROM reasons ORDER BY sort_order')) {
+      return [...tables.reasons!].sort((a, b) => (a.sort_order as number) - (b.sort_order as number)) as T[];
     }
     if (s.startsWith('SELECT * FROM moments')) {
       return tables.moments!.filter((r) => (r.created_at as string) >= (args[0] as string))
@@ -106,6 +128,7 @@ import { addHabit, editHabit, listHabits, removeHabit, renameHabit } from './hab
 import { countMoments, deleteDemoMoments, hasDemoMoments, insertMoment, lastUsedAt, listMomentsSince } from './moments';
 import { listAllReasons, listReasons, listReasonsForHabit, replaceReasons } from './reasons';
 import { getInstallId, getSetting, setSetting } from './settings';
+import { loadWatchLinkRows, saveWatchMerge } from './watchLink';
 
 const base = {
   habit_id: 'h1', intensity: 6, context: 'home' as const, feelings: ['bored' as const],
@@ -237,5 +260,34 @@ describe('settings repo', () => {
     const id1 = await getInstallId();
     expect(await getInstallId()).toBe(id1);
     expect(id1.length).toBeGreaterThan(4);
+  });
+});
+
+describe('watch link repo', () => {
+  beforeEach(reset);
+
+  it('saves watch rows once, however many times it is asked', async () => {
+    const habit = await addHabit('Alcohol', 'alcohol');
+    const fromWatch = { id: 'w-nic', name: 'Nicotine', kind: 'nicotine' as const, question: null, created_at: '2026-11-20T09:00:00.000Z' };
+    const moment = {
+      id: 'w-m1', habit_id: habit.id, created_at: '2026-12-01T21:10:00.000Z', intensity: 7, context: 'home' as const,
+      feelings: ['stressed'], outcome: 'used' as const, helpers: [], note: null, is_demo: false,
+    };
+    await saveWatchMerge([fromWatch], [moment], 'watch_link', '{"ackedSeq":2}');
+    await saveWatchMerge([fromWatch], [moment], 'watch_link', '{"ackedSeq":2}');
+
+    const rows = await loadWatchLinkRows('2026-11-01T00:00:00.000Z');
+    expect(rows.habits.map((h) => h.id).sort()).toEqual([habit.id, 'w-nic'].sort());
+    expect(rows.moments).toEqual([moment]);
+    expect(rows.lastUsed).toEqual({ [habit.id]: '2026-12-01T21:10:00.000Z' });
+    expect(await getSetting('watch_link')).toBe('{"ackedSeq":2}');
+  });
+
+  it('reads moments from the window only, but the latest "did" time from all of them', async () => {
+    const habit = await addHabit('Alcohol', 'alcohol');
+    await insertMoment({ ...base, habit_id: habit.id, outcome: 'used', created_at: '2026-01-05T10:00:00.000Z' });
+    const rows = await loadWatchLinkRows('2026-11-01T00:00:00.000Z');
+    expect(rows.moments).toEqual([]);
+    expect(rows.lastUsed).toEqual({ [habit.id]: '2026-01-05T10:00:00.000Z' });
   });
 });

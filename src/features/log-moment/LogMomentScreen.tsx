@@ -8,6 +8,7 @@ import { getSetting, setSetting } from '@/db/repos/settings';
 import { CONTEXTS, FEELINGS, HELPERS, type Habit } from '@/db/schema';
 import { useSafety } from '@/features/safety';
 import { habitLabel, resolveHabitId } from '@/lib/habits';
+import { FEELING_TAGS_SETTING, HELPER_TAGS_SETTING, MAX_TAG_CHARS, defaultTags, normalizeTag, parseStoredTags } from '@/lib/tags';
 import { radius, space, touch, type, useTheme } from '@/theme';
 import { Body } from '@/ui/Body';
 import { Chip } from '@/ui/Chip';
@@ -21,10 +22,7 @@ import { SectionTitle } from '@/ui/SectionTitle';
 import { Title } from '@/ui/Title';
 import { copy } from './copy';
 import {
-  CUSTOM_INPUT_MAX_CHARS, FEELING_INPUT_MAX_CHARS, FEELING_TAGS_SETTING, HELPER_INPUT_MAX_CHARS,
-  HELPER_TAGS_SETTING, MAX_TAG_CHARS, addCustomTag, canAddCustomTag, customTags, defaultTags, emptyDraft,
-  isLongCustomText, isReady, normalizeTag, parseStoredTags, quickTagDraft, removeTag, renameTag, resolveCustomTag,
-  toNewMoment, type LogDraft,
+  CUSTOM_INPUT_MAX_CHARS, FEELING_INPUT_MAX_CHARS, HELPER_INPUT_MAX_CHARS, addCustomTag, canAddCustomTag, customTags, emptyDraft, isLongCustomText, isReady, quickTagDraft, removeTag, renameTag, resolveCustomTag, toNewMoment, type LogDraft,
 } from './logic';
 
 type TagGroupName = 'feelings' | 'helpers';

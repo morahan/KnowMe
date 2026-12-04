@@ -1,7 +1,14 @@
 import * as SQLite from 'expo-sqlite';
 import { MIGRATIONS } from './schema';
 
-export const db = SQLite.openDatabaseSync('knowme.db');
+// The change listener lets the watch link republish after any write, without each feature knowing a watch exists.
+export const db = SQLite.openDatabaseSync('knowme.db', { enableChangeListener: true });
+
+/** Calls `listener` after any row is inserted, updated, or deleted. Returns the function that stops it. */
+export function onDbChange(listener: () => void): () => void {
+  const sub = SQLite.addDatabaseChangeListener(listener);
+  return () => sub.remove();
+}
 
 /** Runs pending migrations. Safe to call on every launch. */
 export function migrate(): void {

@@ -129,13 +129,14 @@ Throwaway branches. The output is one paragraph per spike in `DECISIONS.md`.
 
 ### PR2. Phone merge logic
 
-- [ ] Depends on: PR1.
-- [ ] Files: `src/features/watch-link/`, `modules/watch-link/` (TypeScript interface only), `src/db/repos/moments.ts`, `src/db/repos/habits.ts`, `src/db/localOnly.test.ts`, `app/_layout.tsx`.
-- [ ] Change: `mergeWatchDoc` and `buildPhoneDoc` as pure functions, the repo calls they need, and a hook in the root layout that runs them on launch and on foreground. The native halves land in PR4 and PR6. Until then the module reports "no watch" and the hook does nothing.
-- [ ] `localOnly.test.ts` allows `modules/watch-link` as the one new data path, and fails if a `PhoneDoc` holds a `note` or if `buildPhoneDoc` runs while `linked` is false.
-- [ ] Unit: every PR1 fixture passes. Merging the same `WatchDoc` twice leaves the row count unchanged.
-- [ ] Live: iPhone simulator and Android emulator with no watch. Walk Setup, Log, Today, I'm in it, Patterns, Me. Pass: no screen differs from `main`.
-- [ ] Perf: iOS cold start to first frame, probed with the launch signpost in Instruments over 5 runs. Fails if the median rises more than 50 ms over the PR0 baseline.
+- [x] Depends on: PR1.
+- [x] Files: `src/features/watch-link/`, `src/db/repos/watchLink.ts`, `src/db/client.ts`, `src/lib/tags.ts`, `src/lib/habits.ts`, `src/db/localOnly.test.ts`, `app/_layout.tsx`, `src/features/me/copy.ts`.
+- [x] Change: `planSync` as one pure function (merge what the watch sent, build the `PhoneDoc`), the repo calls it needs, and a hook in the root layout that runs it on launch, when the watch publishes, on app state changes, and after any database write. The native halves land in PR4 and PR6. Until then `requireOptionalNativeModule('WatchLink')` is null and the hook does nothing.
+- [x] `localOnly.test.ts` allows `src/features/watch-link/native.ts` as the one file that may reach a native module. `logic.test.ts` fails if a published document holds a note, a context, or a feeling, or if anything is published before Link.
+- [x] The Me privacy line now says "stays on this phone, or on a watch you link to it". It is the one visible change.
+- [x] Unit: 373 tests pass. Reading the same `WatchDoc` twice plans no save. A watch used alone and then linked ends with nothing pending and the same data on both sides, run through the phone logic and the watch reference together.
+- [ ] Live: iPhone simulator and Android emulator with no watch. Walk Setup, Log, Today, I'm in it, Patterns, Me. Pass: no screen differs from `main` except the Me privacy line. Not run 2026-12-03: the Device panel driver failed and no Android emulator boots (see `TODO.md`).
+- [ ] Perf: iOS cold start to first frame, probed with the launch signpost in Instruments over 5 runs. Fails if the median rises more than 50 ms over `main`. Moved to PR4, where the native module first runs at launch.
 
 ### PR3. Apple Watch app, standalone
 

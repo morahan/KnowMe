@@ -6,15 +6,17 @@ export type HabitCategory = 'substance' | 'behavior';
 export type PresetHabit = {
   kind: Exclude<HabitKind, 'custom'>;
   label: string;
+  /** The Yes / No question Log asks about this habit. */
+  question: string;
   category: HabitCategory;
 };
 
 /** The named habits offered as one-tap picks. Anything else is `custom`. */
 export const PRESET_HABITS: PresetHabit[] = [
-  { kind: 'alcohol', label: 'Alcohol', category: 'substance' },
-  { kind: 'cannabis', label: 'Cannabis', category: 'substance' },
-  { kind: 'gambling', label: 'Gambling', category: 'behavior' },
-  { kind: 'nicotine', label: 'Nicotine', category: 'substance' },
+  { kind: 'alcohol', label: 'Alcohol', question: 'Did you have a drink?', category: 'substance' },
+  { kind: 'cannabis', label: 'Cannabis', question: 'Did you use cannabis?', category: 'substance' },
+  { kind: 'gambling', label: 'Gambling', question: 'Did you gamble?', category: 'behavior' },
+  { kind: 'nicotine', label: 'Nicotine', question: 'Did you use nicotine?', category: 'substance' },
 ];
 
 /** The preset for a habit kind, or undefined for customs. */
@@ -33,6 +35,11 @@ export function cleanHabitQuestion(raw: string): string {
 
 export function habitQuestionPhrase(habit: Pick<Habit, 'name' | 'question'>): string {
   return cleanHabitQuestion(habit.question ?? '') || cleanHabitName(habit.name).toLowerCase();
+}
+
+/** The Yes / No question for a habit: the preset's own, or "Did you …?" around a custom habit's phrase. */
+export function habitQuestion(habit: Pick<Habit, 'name' | 'kind' | 'question'>): string {
+  return presetForKind(habit.kind)?.question ?? `Did you ${habitQuestionPhrase(habit)}?`;
 }
 
 /**

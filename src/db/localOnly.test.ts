@@ -5,7 +5,8 @@
  * All user data lives in the on-device SQLite database. This test fails if
  * any app source file adds another storage or network path, or a package
  * that provides one. The single allowed network call is Reflect sending
- * its anonymous summary when the user taps Reflect.
+ * its anonymous summary when the user taps Reflect. The single allowed
+ * path to another device is the watch link (SAFETY.md §4), through one file.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -13,6 +14,7 @@ import { join, relative, sep } from 'node:path';
 const root = process.cwd();
 const ALLOWED_FETCH_FILE = join('src', 'features', 'reflect', 'hooks.ts');
 const ALLOWED_DB_FILE = join('src', 'db', 'client.ts');
+const ALLOWED_NATIVE_FILE = join('src', 'features', 'watch-link', 'native.ts');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -30,7 +32,7 @@ describe('local-only storage', () => {
   it('opens exactly one database, the on-device knowme.db', () => {
     const openers = files.filter((f) => /openDatabase(Sync|Async)?\s*\(/.test(read(f))).map(rel);
     expect(openers).toEqual([ALLOWED_DB_FILE.split(sep).join('/')]);
-    expect(read(join(root, ALLOWED_DB_FILE))).toContain("openDatabaseSync('knowme.db')");
+    expect(read(join(root, ALLOWED_DB_FILE))).toContain("openDatabaseSync('knowme.db'");
   });
 
   it('has no network calls outside Reflect, and no other storage APIs', () => {
@@ -49,6 +51,11 @@ describe('local-only storage', () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it('reaches a watch through one file only', () => {
+    const users = files.filter((f) => /require(Optional)?NativeModule|NativeModules\b|TurboModuleRegistry/.test(read(f))).map(rel);
+    expect(users).toEqual([ALLOWED_NATIVE_FILE.split(sep).join('/')]);
   });
 
   it('ships no cloud, sync, analytics, or alternate-storage packages', () => {

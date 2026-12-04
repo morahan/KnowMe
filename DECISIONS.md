@@ -148,3 +148,8 @@ One line each: `date | decision | why`
 2026-12-03 | Watch background is true black, added to the theme as `watchColors` | Wear OS quality rule WO-V13 and watch OLED displays; it sits in `src/theme/index.ts` so the theme stays the only place a color is defined
 2026-12-03 | Watch tap targets use the theme's 48 pt minimum on both platforms | the theme wins over the 44 pt figure in WATCH_PLAN.md
 2026-12-03 | `watch-shared/copy.json` repeats phrases the phone also shows; `src/lib/watch/copy.test.ts` fails if they differ | the watch apps cannot import a feature's `copy.ts`
+2026-12-03 | The phone's watch link is one pure function, `planSync`, plus a thin hook | every rule (consent first, no notes, same result on a repeat) is then a unit test, with no device needed
+2026-12-03 | The database opens with `enableChangeListener`, and `onDbChange` in `src/db/client.ts` wraps it | the watch link republishes after any write without Log, Me, or Setup knowing a watch exists; features still never import each other
+2026-12-03 | Tag helpers moved to `src/lib/tags.ts`; the preset question moved into `PRESET_HABITS` with `habitQuestion` in `src/lib/habits.ts` | Log and the watch link both need them, and STRUCTURE.md rule 3 says shared logic goes to `lib/`
+2026-12-03 | Me privacy line now reads "stays on this phone, or on a watch you link to it" | the old line would be untrue for a person who links a watch
+2026-12-03 | The phone drops a watch moment whose habit it no longer tracks, and still acknowledges it | the phone is the source of truth once linked; an unacknowledged change would be resent forever
